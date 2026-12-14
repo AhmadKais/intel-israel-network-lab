@@ -10492,42 +10492,6 @@ For **each PC**: click it → **Desktop** tab → **IP Configuration** → click
 
 <details><summary>📷 Screenshot of every PC after DHCP (from the tested build)</summary>
 
-**MR-PC1**
-
-![MR-PC1](images/pcs/MR-PC1.png)
-
-**MR-PC2**
-
-![MR-PC2](images/pcs/MR-PC2.png)
-
-**MR-PC3**
-
-![MR-PC3](images/pcs/MR-PC3.png)
-
-**MR-PC4**
-
-![MR-PC4](images/pcs/MR-PC4.png)
-
-**MR-PC5**
-
-![MR-PC5](images/pcs/MR-PC5.png)
-
-**MR-PC6**
-
-![MR-PC6](images/pcs/MR-PC6.png)
-
-**MR-PC7**
-
-![MR-PC7](images/pcs/MR-PC7.png)
-
-**MR-PC8**
-
-![MR-PC8](images/pcs/MR-PC8.png)
-
-**MR-PC9**
-
-![MR-PC9](images/pcs/MR-PC9.png)
-
 **TLV-PC1**
 
 ![TLV-PC1](images/pcs/TLV-PC1.png)
@@ -10599,6 +10563,42 @@ For **each PC**: click it → **Desktop** tab → **IP Configuration** → click
 **YOK-PC9**
 
 ![YOK-PC9](images/pcs/YOK-PC9.png)
+
+**MR-PC1**
+
+![MR-PC1](images/pcs/MR-PC1.png)
+
+**MR-PC2**
+
+![MR-PC2](images/pcs/MR-PC2.png)
+
+**MR-PC3**
+
+![MR-PC3](images/pcs/MR-PC3.png)
+
+**MR-PC4**
+
+![MR-PC4](images/pcs/MR-PC4.png)
+
+**MR-PC5**
+
+![MR-PC5](images/pcs/MR-PC5.png)
+
+**MR-PC6**
+
+![MR-PC6](images/pcs/MR-PC6.png)
+
+**MR-PC7**
+
+![MR-PC7](images/pcs/MR-PC7.png)
+
+**MR-PC8**
+
+![MR-PC8](images/pcs/MR-PC8.png)
+
+**MR-PC9**
+
+![MR-PC9](images/pcs/MR-PC9.png)
 
 </details>
 
@@ -10675,7 +10675,7 @@ From **TLV-PC7** (Customer Service) it gives `% Connection timed out; remote hos
 | BGP | ISP / EDGE | `show ip bgp summary`, `show ip bgp` |
 | PAT | MR-R-MAIN | `show ip nat translations` (right after a ping to 8.8.8.8) |
 | ASA | YOK-ASA | `show nat`, `show xlate`, `show route`, `show access-list` |
-| NTP | any MAIN | `show ntp status` → "Clock is synchronized, stratum 2, reference is 192.168.160.1" (takes a few minutes) |
+| NTP | any MAIN / BKP | `show ntp status` → "Clock is synchronized, stratum 2, reference is" the branch server: `192.168.160.1` (TLV), `192.168.13.1` (YOK), `192.168.210.1` (MR) (takes a few minutes) |
 | ACL | MAIN | `show access-lists` (the counters grow when traffic is blocked) |
 
 **HSRP failover demo:** on `TLV-R-MAIN` type `configure terminal` → `interface g0/0` → `shutdown`.
@@ -10884,7 +10884,7 @@ Telnet sends everything, **including passwords, in clear text**. SSH encrypts. S
 
 <details><summary><b>Q17. Standard ACL vs extended ACL? Where do you put each?</b></summary>
 
-**Standard** (1–99): checks **only the source** address → put it **close to the destination** (example: ACL 10 on the VTY lines). **Extended** (100–199 or named): source, destination, protocol, port → put it **close to the source** (example: `BLOCK-CS-TO-MGMT` **in** on `gi0/0.140`, so blocked traffic is dropped as soon as it enters the router). Every ACL ends with an invisible `deny any`, which is why we wrote `permit ip any any`.
+**Standard** (1–99): checks **only the source** address → put it **close to the destination** (example: ACL 10 on the VTY lines). **Extended** (100–199 or named): source, destination, protocol, port → put it **close to the source** (example: `BLOCK-140-TO-MGMT` **in** on `gi0/0.140`, so blocked traffic is dropped as soon as it enters the router). Every ACL ends with an invisible `deny any`, which is why we wrote `permit ip any any`.
 **Show:** `TLV-R-MAIN`: `show access-lists` → the counters `(n match(es))` grow after TLV-PC7 pings the MANAGEMENT VLAN.
 </details>
 
@@ -11351,7 +11351,7 @@ Do it yourself first, **then** check the solution.
    end
    write memory
    ```
-   `TLV-R-BKP`: the same with `ip address 192.168.150.253 255.255.255.0`, `standby 150 ip 192.168.150.254`, **without** `priority 110` and `preempt`.
+   `TLV-R-BKP`: the same with `ip address 192.168.150.253 255.255.255.0`, `standby 150 ip 192.168.150.254`, **without** `priority 110` (BKP keeps the default priority 100, so MAIN stays Active). You can also add `standby 150 preempt` like on BKP's other groups; it changes nothing while MAIN has the higher priority.
 4. **To the other branches**, `TLV-R-EDGE`:
    ```
    configure terminal
@@ -11385,9 +11385,9 @@ Do it yourself first, **then** check the solution.
 
 ![4. TLV-R-MAIN: sub-interface .150, HSRP 150 (priority 110, preempt), helper, OSPF → HSRP becomes Active](images/demos/m2-04-main-sub150.png)
 
-**5. TLV-R-BKP: the same, .253, without priority/preempt**
+**5. TLV-R-BKP: the same, .253, without priority 110**
 
-![5. TLV-R-BKP: the same, .253, without priority/preempt](images/demos/m2-05-bkp-sub150.png)
+![5. TLV-R-BKP: the same, .253, without priority 110](images/demos/m2-05-bkp-sub150.png)
 
 **6. TLV-R-EDGE: network 192.168.150.0 in BGP**
 
