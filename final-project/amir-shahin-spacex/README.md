@@ -1,5 +1,7 @@
 # Amir Shahin – SpaceX Israel network project: build it from zero, device by device
 
+> 🇮🇱 **גרסה בעברית (Hebrew version):** [README-he.md](README-he.md)
+
 > **For Amir Shahin** (final project, questionnaire 735918). This is a **complete, click-by-click guide**: it tells you **what to click, what to drag, what to type, where to type it, and why**, one device after the other, until the whole SpaceX Israel network works.
 > You don't need to know anything before you start. Just follow it **in order**.
 >

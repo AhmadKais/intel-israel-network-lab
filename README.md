@@ -12,7 +12,7 @@ solve on your own.
 own sites, departments, addresses and passwords. You learn each topic on the example, then
 build the same thing in your own project.
 
-> ⭐ **The reference project guide:** [final-project/amir-shahin-spacex/README.md](final-project/amir-shahin-spacex/README.md)
+> ⭐ **The reference project guide:** [final-project/amir-shahin-spacex/README.md](final-project/amir-shahin-spacex/README.md) · 🇮🇱 [בעברית](final-project/amir-shahin-spacex/README-he.md)
 > **Amir Shahin – SpaceX Israel**: a complete 60-device, 3-branch project built **from zero, device by device**:
 > what to click, what to drag, what to type and why, with screenshots, tested in Packet Tracer 9. Compare every project to this one.
 
