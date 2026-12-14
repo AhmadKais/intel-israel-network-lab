@@ -889,7 +889,7 @@ ip default-gateway 192.168.100.254
 |---|---|
 | `interface vlan 100` | The switch's own virtual interface in VLAN 100 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.100.241 255.255.255.0` | IP address `192.168.100.241`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
@@ -1180,7 +1180,7 @@ ip default-gateway 192.168.100.254
 |---|---|
 | `interface vlan 100` | The switch's own virtual interface in VLAN 100 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.100.242 255.255.255.0` | IP address `192.168.100.242`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
@@ -1503,7 +1503,7 @@ ip default-gateway 192.168.100.254
 |---|---|
 | `interface vlan 100` | The switch's own virtual interface in VLAN 100 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.100.243 255.255.255.0` | IP address `192.168.100.243`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
@@ -1826,7 +1826,7 @@ ip default-gateway 192.168.100.254
 |---|---|
 | `interface vlan 100` | The switch's own virtual interface in VLAN 100 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.100.244 255.255.255.0` | IP address `192.168.100.244`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
@@ -2149,7 +2149,7 @@ ip default-gateway 192.168.100.254
 |---|---|
 | `interface vlan 100` | The switch's own virtual interface in VLAN 100 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.100.245 255.255.255.0` | IP address `192.168.100.245`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
@@ -2470,7 +2470,7 @@ ip default-gateway 192.168.100.254
 |---|---|
 | `interface vlan 100` | The switch's own virtual interface in VLAN 100 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.100.246 255.255.255.0` | IP address `192.168.100.246`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
@@ -2802,7 +2802,7 @@ ip default-gateway 192.168.10.254
 |---|---|
 | `interface vlan 10` | The switch's own virtual interface in VLAN 10 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.10.241 255.255.255.0` | IP address `192.168.10.241`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
@@ -3095,7 +3095,7 @@ ip default-gateway 192.168.10.254
 |---|---|
 | `interface vlan 10` | The switch's own virtual interface in VLAN 10 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.10.242 255.255.255.0` | IP address `192.168.10.242`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
@@ -3418,7 +3418,7 @@ ip default-gateway 192.168.10.254
 |---|---|
 | `interface vlan 10` | The switch's own virtual interface in VLAN 10 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.10.243 255.255.255.0` | IP address `192.168.10.243`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
@@ -3741,7 +3741,7 @@ ip default-gateway 192.168.10.254
 |---|---|
 | `interface vlan 10` | The switch's own virtual interface in VLAN 10 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.10.244 255.255.255.0` | IP address `192.168.10.244`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
@@ -4064,7 +4064,7 @@ ip default-gateway 192.168.10.254
 |---|---|
 | `interface vlan 10` | The switch's own virtual interface in VLAN 10 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.10.245 255.255.255.0` | IP address `192.168.10.245`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
@@ -4385,7 +4385,7 @@ ip default-gateway 192.168.10.254
 |---|---|
 | `interface vlan 10` | The switch's own virtual interface in VLAN 10 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.10.246 255.255.255.0` | IP address `192.168.10.246`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
@@ -4717,7 +4717,7 @@ ip default-gateway 192.168.180.254
 |---|---|
 | `interface vlan 180` | The switch's own virtual interface in VLAN 180 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.180.241 255.255.255.0` | IP address `192.168.180.241`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
@@ -5008,7 +5008,7 @@ ip default-gateway 192.168.180.254
 |---|---|
 | `interface vlan 180` | The switch's own virtual interface in VLAN 180 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.180.242 255.255.255.0` | IP address `192.168.180.242`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
@@ -5331,7 +5331,7 @@ ip default-gateway 192.168.180.254
 |---|---|
 | `interface vlan 180` | The switch's own virtual interface in VLAN 180 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.180.243 255.255.255.0` | IP address `192.168.180.243`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
@@ -5654,7 +5654,7 @@ ip default-gateway 192.168.180.254
 |---|---|
 | `interface vlan 180` | The switch's own virtual interface in VLAN 180 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.180.244 255.255.255.0` | IP address `192.168.180.244`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
@@ -5977,7 +5977,7 @@ ip default-gateway 192.168.180.254
 |---|---|
 | `interface vlan 180` | The switch's own virtual interface in VLAN 180 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.180.245 255.255.255.0` | IP address `192.168.180.245`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
@@ -6298,7 +6298,7 @@ ip default-gateway 192.168.180.254
 |---|---|
 | `interface vlan 180` | The switch's own virtual interface in VLAN 180 (MANAGEMENT): its "network card" for management. |
 | ` ip address 192.168.180.246 255.255.255.0` | IP address `192.168.180.246`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
@@ -6492,7 +6492,7 @@ interface gi0/0.160
 | You type | What it means / why |
 |---|---|
 | `interface gi0/0` | The physical port towards the distribution switch. It gets no IP itself; the sub-interfaces carry the IPs. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface gi0/0.100` | Create **sub-interface** gi0/0.100 for VLAN 100 (MANAGEMENT). One physical port, many logical ports = router-on-a-stick. |
 | ` description MANAGEMENT` | Only a label for humans. It shows in `show interfaces`. |
@@ -6557,7 +6557,7 @@ interface s0/0/0
 | `interface s0/0/0` | The **serial** WAN port s0/0/0. |
 | ` description to TLV-R-EDGE` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.1.0.1 255.255.255.0` | IP address `200.1.0.1`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -6882,7 +6882,7 @@ interface gi0/0.160
 | You type | What it means / why |
 |---|---|
 | `interface gi0/0` | The physical port towards the distribution switch. It gets no IP itself; the sub-interfaces carry the IPs. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface gi0/0.100` | Create **sub-interface** gi0/0.100 for VLAN 100 (MANAGEMENT). One physical port, many logical ports = router-on-a-stick. |
 | ` description MANAGEMENT` | Only a label for humans. It shows in `show interfaces`. |
@@ -6943,7 +6943,7 @@ interface s0/0/0
 | `interface s0/0/0` | The **serial** WAN port s0/0/0. |
 | ` description to TLV-R-EDGE` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.2.0.1 255.255.255.0` | IP address `200.2.0.1`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -7272,7 +7272,7 @@ interface gi0/0.13
 | You type | What it means / why |
 |---|---|
 | `interface gi0/0` | The physical port towards the distribution switch. It gets no IP itself; the sub-interfaces carry the IPs. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface gi0/0.10` | Create **sub-interface** gi0/0.10 for VLAN 10 (MANAGEMENT). One physical port, many logical ports = router-on-a-stick. |
 | ` description MANAGEMENT` | Only a label for humans. It shows in `show interfaces`. |
@@ -7337,7 +7337,7 @@ interface s0/0/0
 | `interface s0/0/0` | The **serial** WAN port s0/0/0. |
 | ` description to YOK-R-EDGE` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.5.0.1 255.255.255.0` | IP address `200.5.0.1`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -7435,7 +7435,7 @@ interface gi0/1
 | `interface gi0/1` | Port towards the ASA firewall. |
 | ` description to YOK-ASA inside` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 10.10.10.2 255.255.255.0` | IP address `10.10.10.2`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -7714,7 +7714,7 @@ interface gi0/0.13
 | You type | What it means / why |
 |---|---|
 | `interface gi0/0` | The physical port towards the distribution switch. It gets no IP itself; the sub-interfaces carry the IPs. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface gi0/0.10` | Create **sub-interface** gi0/0.10 for VLAN 10 (MANAGEMENT). One physical port, many logical ports = router-on-a-stick. |
 | ` description MANAGEMENT` | Only a label for humans. It shows in `show interfaces`. |
@@ -7775,7 +7775,7 @@ interface s0/0/0
 | `interface s0/0/0` | The **serial** WAN port s0/0/0. |
 | ` description to YOK-R-EDGE` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.6.0.1 255.255.255.0` | IP address `200.6.0.1`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -8107,7 +8107,7 @@ interface gi0/0.210
 | You type | What it means / why |
 |---|---|
 | `interface gi0/0` | The physical port towards the distribution switch. It gets no IP itself; the sub-interfaces carry the IPs. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface gi0/0.180` | Create **sub-interface** gi0/0.180 for VLAN 180 (MANAGEMENT). One physical port, many logical ports = router-on-a-stick. |
 | ` description MANAGEMENT` | Only a label for humans. It shows in `show interfaces`. |
@@ -8178,7 +8178,7 @@ interface s0/0/0
 | ` description to MR-R-EDGE` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.8.0.1 255.255.255.0` | IP address `200.8.0.1`, mask `255.255.255.0`. |
 | ` ip nat outside` | NAT: this interface faces the **outside** (internet). |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -8541,7 +8541,7 @@ interface gi0/0.210
 | You type | What it means / why |
 |---|---|
 | `interface gi0/0` | The physical port towards the distribution switch. It gets no IP itself; the sub-interfaces carry the IPs. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface gi0/0.180` | Create **sub-interface** gi0/0.180 for VLAN 180 (MANAGEMENT). One physical port, many logical ports = router-on-a-stick. |
 | ` description MANAGEMENT` | Only a label for humans. It shows in `show interfaces`. |
@@ -8608,7 +8608,7 @@ interface s0/0/0
 | ` description to MR-R-EDGE` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.9.0.1 255.255.255.0` | IP address `200.9.0.1`, mask `255.255.255.0`. |
 | ` ip nat outside` | NAT: this interface faces the **outside** (internet). |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -8992,19 +8992,19 @@ interface s0/1/0
 | ` description to TLV-R-MAIN` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.1.0.2 255.255.255.0` | IP address `200.1.0.2`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface s0/0/1` | The **serial** WAN port s0/0/1. |
 | ` description to TLV-R-BKP` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.2.0.2 255.255.255.0` | IP address `200.2.0.2`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface s0/1/0` | The **serial** WAN port s0/1/0. |
 | ` description to ISP` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.3.0.1 255.255.255.0` | IP address `200.3.0.1`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -9267,19 +9267,19 @@ interface s0/1/0
 | ` description to YOK-R-MAIN` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.5.0.2 255.255.255.0` | IP address `200.5.0.2`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface s0/0/1` | The **serial** WAN port s0/0/1. |
 | ` description to YOK-R-BKP` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.6.0.2 255.255.255.0` | IP address `200.6.0.2`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface s0/1/0` | The **serial** WAN port s0/1/0. |
 | ` description to ISP` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.4.0.1 255.255.255.0` | IP address `200.4.0.1`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -9520,19 +9520,19 @@ interface s0/1/0
 | ` description to MR-R-MAIN` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.8.0.2 255.255.255.0` | IP address `200.8.0.2`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface s0/0/1` | The **serial** WAN port s0/0/1. |
 | ` description to MR-R-BKP` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.9.0.2 255.255.255.0` | IP address `200.9.0.2`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface s0/1/0` | The **serial** WAN port s0/1/0. |
 | ` description to ISP` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.7.0.1 255.255.255.0` | IP address `200.7.0.1`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -9807,29 +9807,29 @@ interface gi0/1
 | ` description to TLV-R-EDGE` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.3.0.2 255.255.255.0` | IP address `200.3.0.2`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface s0/0/1` | The **serial** WAN port s0/0/1. |
 | ` description to YOK-R-EDGE` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.4.0.2 255.255.255.0` | IP address `200.4.0.2`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface s0/1/0` | The **serial** WAN port s0/1/0. |
 | ` description to MR-R-EDGE` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.7.0.2 255.255.255.0` | IP address `200.7.0.2`, mask `255.255.255.0`. |
 | ` clock rate 2000000` | The DCE end of a serial cable gives the clock (speed: 2 Mbit/s). On the DTE end this line is ignored, so it's safe. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface gi0/0` | The physical port towards the distribution switch. It gets no IP itself; the sub-interfaces carry the IPs. |
 | ` description to INTERNET-SRV` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 8.8.8.1 255.255.255.0` | IP address `8.8.8.1`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface gi0/1` | Port towards the ASA (Yokneam's firewall). |
 | ` description to YOK-ASA outside` | Only a label for humans. It shows in `show interfaces`. |
 | ` ip address 200.0.0.1 255.255.255.0` | IP address `200.0.0.1`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -9925,9 +9925,9 @@ configure terminal
 
 The prompt is now `ciscoasa(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
-**3.1 Basic settings: name, passwords, warning banner**
+**3.1 Basic settings: name and enable password**
 
-*Why:* Every device gets a **name** (so you know where you are), an **enable password**, a **console password** and a **warning banner**. This is the first thing the examiner checks.
+*Why:* Every device gets a **name** (so you know where you are) and a password for `enable`. On the ASA we set only these two; console and remote logins are not used on the ASA in this project.
 
 ```
 hostname YOK-ASA
@@ -9974,13 +9974,13 @@ interface g1/2
 | ` nameif outside` | Name of this ASA interface: `outside`. |
 | ` security-level 0` | Security level 0 (0 = untrusted internet). Traffic may flow from a high level to a low level, not the opposite. |
 | ` ip address 200.0.0.2 255.255.255.0` | IP address `200.0.0.2`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 | `interface g1/2` | ASA port GigabitEthernet1/2 (towards YOK-R-MAIN). |
 | ` nameif inside` | Name of this ASA interface: `inside`. |
 | ` security-level 100` | Security level 100 (100 = fully trusted inside). Traffic may flow from a high level to a low level, not the opposite. |
 | ` ip address 10.10.10.1 255.255.255.0` | IP address `10.10.10.1`, mask `255.255.255.0`. |
-| ` no shutdown` | Turn the interface **on**. Router interfaces are OFF by default! |
+| ` no shutdown` | Turn the interface **on**. Router and ASA ports, a switch's `interface vlan`, and ports we shut as unused all start OFF. |
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
@@ -10601,6 +10601,8 @@ For **each PC**: click it → **Desktop** tab → **IP Configuration** → click
 ![MR-PC9](images/pcs/MR-PC9.png)
 
 </details>
+
+> The address fields are **light grey** after DHCP: that is normal. Packet Tracer greys them because DHCP filled them in, not you.
 
 > If you get `169.254.x.x` (*"DHCP failed. APIPA is being used"*), see [Troubleshooting](#11-troubleshooting). Click **Static** and then **DHCP** again to retry.
 
