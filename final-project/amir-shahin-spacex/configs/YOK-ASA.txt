@@ -1,0 +1,37 @@
+enable
+configure terminal
+hostname YOK-ASA
+enable password spacexEN1
+interface g1/1
+ nameif outside
+ security-level 0
+ ip address 200.0.0.2 255.255.255.0
+ no shutdown
+ exit
+interface g1/2
+ nameif inside
+ security-level 100
+ ip address 10.10.10.1 255.255.255.0
+ no shutdown
+ exit
+route outside 0.0.0.0 0.0.0.0 200.0.0.1
+route inside 192.168.8.0 255.255.248.0 10.10.10.2
+object network YOK-LAN
+ subnet 192.168.8.0 255.255.248.0
+ nat (inside,outside) dynamic interface
+object network YOK-WEB
+ host 192.168.13.1
+ nat (inside,outside) static 200.0.0.10
+access-list OUTSIDE-IN extended permit tcp any host 192.168.13.1 eq www
+access-list OUTSIDE-IN extended permit icmp any any echo-reply
+access-group OUTSIDE-IN in interface outside
+class-map inspection_default
+ match default-inspection-traffic
+policy-map global_policy
+ class inspection_default
+  inspect icmp
+  inspect http
+  inspect dns
+service-policy global_policy global
+end
+write memory

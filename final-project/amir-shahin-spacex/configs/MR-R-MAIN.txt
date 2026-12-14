@@ -1,0 +1,111 @@
+enable
+configure terminal
+hostname MR-R-MAIN
+no ip domain-lookup
+enable secret spacexEN1
+service password-encryption
+banner motd # SpaceX Israel - Authorized access only! #
+line console 0
+ password spacexCON1
+ login
+ logging synchronous
+ exit
+interface gi0/0
+ no shutdown
+ exit
+interface gi0/0.180
+ description MANAGEMENT
+ encapsulation dot1Q 180
+ ip address 192.168.180.252 255.255.255.0
+ standby 180 ip 192.168.180.254
+ standby 180 priority 110
+ standby 180 preempt
+ ip helper-address 192.168.210.1
+ ip nat inside
+ exit
+interface gi0/0.190
+ description GROUND-STATION
+ encapsulation dot1Q 190
+ ip address 192.168.190.252 255.255.255.0
+ standby 190 ip 192.168.190.254
+ standby 190 priority 110
+ standby 190 preempt
+ ip helper-address 192.168.210.1
+ ip nat inside
+ exit
+interface gi0/0.200
+ description SATELLITE-CTRL
+ encapsulation dot1Q 200
+ ip address 192.168.200.252 255.255.255.0
+ standby 200 ip 192.168.200.254
+ standby 200 priority 110
+ standby 200 preempt
+ ip helper-address 192.168.210.1
+ ip nat inside
+ exit
+interface gi0/0.210
+ description SERVERS
+ encapsulation dot1Q 210
+ ip address 192.168.210.252 255.255.255.0
+ standby 210 ip 192.168.210.254
+ standby 210 priority 110
+ standby 210 preempt
+ ip nat inside
+ exit
+interface s0/0/0
+ description to MR-R-EDGE
+ ip address 200.8.0.1 255.255.255.0
+ ip nat outside
+ no shutdown
+ exit
+ip access-list extended BLOCK-200-TO-MGMT
+ deny ip 192.168.200.0 0.0.0.255 192.168.180.0 0.0.0.255
+ permit ip any any
+ exit
+interface gi0/0.200
+ ip access-group BLOCK-200-TO-MGMT in
+ exit
+router ospf 1
+ router-id 3.3.3.1
+ network 192.168.180.0 0.0.0.255 area 1
+ network 192.168.190.0 0.0.0.255 area 1
+ network 192.168.200.0 0.0.0.255 area 1
+ network 192.168.210.0 0.0.0.255 area 1
+ network 200.8.0.0 0.0.0.255 area 1
+ exit
+ip access-list extended NAT-MR
+ deny ip any 192.168.0.0 0.0.255.255
+ permit ip 192.168.180.0 0.0.0.255 any
+ permit ip 192.168.190.0 0.0.0.255 any
+ permit ip 192.168.200.0 0.0.0.255 any
+ permit ip 192.168.210.0 0.0.0.255 any
+ exit
+ip nat inside source list NAT-MR interface s0/0/0 overload
+ip domain-name spacex.com
+username admin privilege 15 secret spacexADM1
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+aaa new-model
+radius-server host 192.168.210.1 key spacexRAD
+aaa authentication login default group radius local
+aaa authentication login CONSOLE local
+aaa authorization exec default group radius local
+access-list 10 remark only the MANAGEMENT VLAN may open SSH
+access-list 10 permit 192.168.180.0 0.0.0.255
+line console 0
+ login authentication CONSOLE
+ exit
+line vty 0 4
+ transport input ssh
+ login authentication default
+ access-class 10 in
+ exit
+ntp authentication-key 1 md5 spacexNTP
+ntp authenticate
+ntp trusted-key 1
+ntp server 192.168.210.1 key 1
+ntp update-calendar
+service timestamps log datetime msec
+logging host 192.168.210.1
+end
+write memory

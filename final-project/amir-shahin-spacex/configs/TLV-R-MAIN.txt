@@ -1,0 +1,98 @@
+enable
+configure terminal
+hostname TLV-R-MAIN
+no ip domain-lookup
+enable secret spacexEN1
+service password-encryption
+banner motd # SpaceX Israel - Authorized access only! #
+line console 0
+ password spacexCON1
+ login
+ logging synchronous
+ exit
+interface gi0/0
+ no shutdown
+ exit
+interface gi0/0.100
+ description MANAGEMENT
+ encapsulation dot1Q 100
+ ip address 192.168.100.252 255.255.255.0
+ standby 100 ip 192.168.100.254
+ standby 100 priority 110
+ standby 100 preempt
+ ip helper-address 192.168.160.1
+ exit
+interface gi0/0.120
+ description STARLINK-SALES
+ encapsulation dot1Q 120
+ ip address 192.168.120.252 255.255.255.0
+ standby 120 ip 192.168.120.254
+ standby 120 priority 110
+ standby 120 preempt
+ ip helper-address 192.168.160.1
+ exit
+interface gi0/0.140
+ description CUSTOMER-SERVICE
+ encapsulation dot1Q 140
+ ip address 192.168.140.252 255.255.255.0
+ standby 140 ip 192.168.140.254
+ standby 140 priority 110
+ standby 140 preempt
+ ip helper-address 192.168.160.1
+ exit
+interface gi0/0.160
+ description SERVERS
+ encapsulation dot1Q 160
+ ip address 192.168.160.252 255.255.255.0
+ standby 160 ip 192.168.160.254
+ standby 160 priority 110
+ standby 160 preempt
+ exit
+interface s0/0/0
+ description to TLV-R-EDGE
+ ip address 200.1.0.1 255.255.255.0
+ no shutdown
+ exit
+ip access-list extended BLOCK-140-TO-MGMT
+ deny ip 192.168.140.0 0.0.0.255 192.168.100.0 0.0.0.255
+ permit ip any any
+ exit
+interface gi0/0.140
+ ip access-group BLOCK-140-TO-MGMT in
+ exit
+router ospf 1
+ router-id 1.1.1.1
+ network 192.168.100.0 0.0.0.255 area 0
+ network 192.168.120.0 0.0.0.255 area 0
+ network 192.168.140.0 0.0.0.255 area 0
+ network 192.168.160.0 0.0.0.255 area 0
+ network 200.1.0.0 0.0.0.255 area 0
+ exit
+ip domain-name spacex.com
+username admin privilege 15 secret spacexADM1
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+aaa new-model
+radius-server host 192.168.160.1 key spacexRAD
+aaa authentication login default group radius local
+aaa authentication login CONSOLE local
+aaa authorization exec default group radius local
+access-list 10 remark only the MANAGEMENT VLAN may open SSH
+access-list 10 permit 192.168.100.0 0.0.0.255
+line console 0
+ login authentication CONSOLE
+ exit
+line vty 0 4
+ transport input ssh
+ login authentication default
+ access-class 10 in
+ exit
+ntp authentication-key 1 md5 spacexNTP
+ntp authenticate
+ntp trusted-key 1
+ntp server 192.168.160.1 key 1
+ntp update-calendar
+service timestamps log datetime msec
+logging host 192.168.160.1
+end
+write memory

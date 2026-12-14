@@ -1,0 +1,55 @@
+enable
+configure terminal
+hostname YOK-R-EDGE
+no ip domain-lookup
+enable secret spacexEN1
+service password-encryption
+banner motd # SpaceX Israel - Authorized access only! #
+line console 0
+ password spacexCON1
+ login
+ logging synchronous
+ exit
+ip domain-name spacex.com
+username admin privilege 15 secret spacexADM1
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 4
+ transport input ssh
+ login local
+ exit
+interface s0/0/0
+ description to YOK-R-MAIN
+ ip address 200.5.0.2 255.255.255.0
+ clock rate 2000000
+ no shutdown
+ exit
+interface s0/0/1
+ description to YOK-R-BKP
+ ip address 200.6.0.2 255.255.255.0
+ clock rate 2000000
+ no shutdown
+ exit
+interface s0/1/0
+ description to ISP
+ ip address 200.4.0.1 255.255.255.0
+ clock rate 2000000
+ no shutdown
+ exit
+router eigrp 20
+ network 200.5.0.0 0.0.0.255
+ network 200.6.0.0 0.0.0.255
+ no auto-summary
+ redistribute bgp 200 metric 1544 2000 255 1 1500
+ exit
+router bgp 200
+ neighbor 200.4.0.2 remote-as 400
+ network 192.168.10.0 mask 255.255.255.0
+ network 192.168.11.0 mask 255.255.255.0
+ network 192.168.12.0 mask 255.255.255.0
+ network 192.168.13.0 mask 255.255.255.0
+ network 200.5.0.0 mask 255.255.255.0
+ network 200.6.0.0 mask 255.255.255.0
+ exit
+end
+write memory

@@ -12,6 +12,10 @@ solve on your own.
 own sites, departments, addresses and passwords. You learn each topic on the example, then
 build the same thing in your own project.
 
+> ⭐ **The reference project guide:** [final-project/amir-shahin-spacex/README.md](final-project/amir-shahin-spacex/README.md)
+> **Amir Shahin – SpaceX Israel**: a complete 60-device, 3-branch project built **from zero, device by device**:
+> what to click, what to drag, what to type and why, with screenshots, tested in Packet Tracer 9. Compare every project to this one.
+
 ## How this course works
 
 Every step has two parts:
@@ -118,6 +122,7 @@ start, because P1–P4 come before step 02 and part C comes between steps 15 and
 
 ## Reference docs
 
+- [final-project/amir-shahin-spacex/README.md](final-project/amir-shahin-spacex/README.md) — ⭐ **Amir Shahin – SpaceX Israel: THE reference guide. The full project from zero, device by device, click by click, every command explained, tested**
 - [final-project/README.md](final-project/README.md) — **the real project, from your proposal to exam day**
 - [final-project/osem-class/README.md](final-project/osem-class/README.md) — **Osem: a full 3-branch project built together in class, in 5 lessons**
 - [final-project/tesla-project/README.md](final-project/tesla-project/README.md) — **Tesla: a full 3-branch project for self-study, step by step, with the finished file and an exam booklet**

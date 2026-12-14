@@ -1,0 +1,106 @@
+enable
+configure terminal
+hostname YOK-R-MAIN
+no ip domain-lookup
+enable secret spacexEN1
+service password-encryption
+banner motd # SpaceX Israel - Authorized access only! #
+line console 0
+ password spacexCON1
+ login
+ logging synchronous
+ exit
+interface gi0/0
+ no shutdown
+ exit
+interface gi0/0.10
+ description MANAGEMENT
+ encapsulation dot1Q 10
+ ip address 192.168.10.252 255.255.255.0
+ standby 10 ip 192.168.10.254
+ standby 10 priority 110
+ standby 10 preempt
+ ip helper-address 192.168.13.1
+ exit
+interface gi0/0.11
+ description SOFTWARE-ENG
+ encapsulation dot1Q 11
+ ip address 192.168.11.252 255.255.255.0
+ standby 11 ip 192.168.11.254
+ standby 11 priority 110
+ standby 11 preempt
+ ip helper-address 192.168.13.1
+ exit
+interface gi0/0.12
+ description AVIONICS
+ encapsulation dot1Q 12
+ ip address 192.168.12.252 255.255.255.0
+ standby 12 ip 192.168.12.254
+ standby 12 priority 110
+ standby 12 preempt
+ ip helper-address 192.168.13.1
+ exit
+interface gi0/0.13
+ description SERVERS
+ encapsulation dot1Q 13
+ ip address 192.168.13.252 255.255.255.0
+ standby 13 ip 192.168.13.254
+ standby 13 priority 110
+ standby 13 preempt
+ exit
+interface s0/0/0
+ description to YOK-R-EDGE
+ ip address 200.5.0.1 255.255.255.0
+ no shutdown
+ exit
+ip access-list extended BLOCK-12-TO-MGMT
+ deny ip 192.168.12.0 0.0.0.255 192.168.10.0 0.0.0.255
+ permit ip any any
+ exit
+interface gi0/0.12
+ ip access-group BLOCK-12-TO-MGMT in
+ exit
+router eigrp 20
+ network 192.168.10.0 0.0.0.255
+ network 192.168.11.0 0.0.0.255
+ network 192.168.12.0 0.0.0.255
+ network 192.168.13.0 0.0.0.255
+ network 200.5.0.0 0.0.0.255
+ no auto-summary
+ network 10.10.10.0 0.0.0.255
+ redistribute static
+ exit
+interface gi0/1
+ description to YOK-ASA inside
+ ip address 10.10.10.2 255.255.255.0
+ no shutdown
+ exit
+ip route 0.0.0.0 0.0.0.0 10.10.10.1
+ip domain-name spacex.com
+username admin privilege 15 secret spacexADM1
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+aaa new-model
+radius-server host 192.168.13.1 key spacexRAD
+aaa authentication login default group radius local
+aaa authentication login CONSOLE local
+aaa authorization exec default group radius local
+access-list 10 remark only the MANAGEMENT VLAN may open SSH
+access-list 10 permit 192.168.10.0 0.0.0.255
+line console 0
+ login authentication CONSOLE
+ exit
+line vty 0 4
+ transport input ssh
+ login authentication default
+ access-class 10 in
+ exit
+ntp authentication-key 1 md5 spacexNTP
+ntp authenticate
+ntp trusted-key 1
+ntp server 192.168.13.1 key 1
+ntp update-calendar
+service timestamps log datetime msec
+logging host 192.168.13.1
+end
+write memory

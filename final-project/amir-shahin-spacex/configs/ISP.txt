@@ -1,0 +1,55 @@
+enable
+configure terminal
+hostname ISP
+no ip domain-lookup
+enable secret spacexEN1
+service password-encryption
+banner motd # SpaceX Israel - Authorized access only! #
+line console 0
+ password spacexCON1
+ login
+ logging synchronous
+ exit
+ip domain-name spacex.com
+username admin privilege 15 secret spacexADM1
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 4
+ transport input ssh
+ login local
+ exit
+interface s0/0/0
+ description to TLV-R-EDGE
+ ip address 200.3.0.2 255.255.255.0
+ clock rate 2000000
+ no shutdown
+ exit
+interface s0/0/1
+ description to YOK-R-EDGE
+ ip address 200.4.0.2 255.255.255.0
+ clock rate 2000000
+ no shutdown
+ exit
+interface s0/1/0
+ description to MR-R-EDGE
+ ip address 200.7.0.2 255.255.255.0
+ clock rate 2000000
+ no shutdown
+ exit
+interface gi0/0
+ description to INTERNET-SRV
+ ip address 8.8.8.1 255.255.255.0
+ no shutdown
+ exit
+interface gi0/1
+ description to YOK-ASA outside
+ ip address 200.0.0.1 255.255.255.0
+ no shutdown
+ exit
+router bgp 400
+ neighbor 200.3.0.1 remote-as 100
+ neighbor 200.4.0.1 remote-as 200
+ neighbor 200.7.0.1 remote-as 300
+ exit
+end
+write memory

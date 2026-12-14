@@ -1,0 +1,44 @@
+enable
+configure terminal
+hostname MR-SW-DIST2
+no ip domain-lookup
+enable secret spacexEN1
+service password-encryption
+banner motd # SpaceX Israel - Authorized access only! #
+line console 0
+ password spacexCON1
+ login
+ logging synchronous
+ exit
+vtp mode client
+vtp domain MR
+vtp password spacexVTP
+interface range fa0/1 - 4 , fa0/24 , gi0/1
+ switchport mode trunk
+ exit
+interface range fa0/5 - 23 , gi0/2
+ shutdown
+ exit
+spanning-tree mode rapid-pvst
+spanning-tree vlan 180,190,200,210 root secondary
+ip dhcp snooping
+ip dhcp snooping vlan 180,190,200
+no ip dhcp snooping information option
+interface range fa0/1 - 4 , fa0/24 , gi0/1
+ ip dhcp snooping trust
+ exit
+interface vlan 180
+ ip address 192.168.180.242 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 192.168.180.254
+ip domain-name spacex.com
+username admin privilege 15 secret spacexADM1
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 15
+ transport input ssh
+ login local
+ exit
+end
+write memory
