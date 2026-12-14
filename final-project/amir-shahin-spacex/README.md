@@ -6,6 +6,9 @@
 > * **The structure** is taken from one of last year's best projects (3 branches; each branch has a MAIN + BACKUP router with HSRP, two distribution switches, four department switches, a server, and an EDGE router that speaks BGP with an ISP), with that project's mistakes fixed.
 > * **The names** come from **your proposal**: SpaceX; Tel Aviv (HQ), Yokneam and Mitzpe Ramon; your departments.
 > * **Everything here was built and tested** in Cisco Packet Tracer 9 before it was written. If you type exactly what is written, it will work.
+> * **Screenshots for every step:** under the steps you will find blocks like **📷 Screenshots…**: click them to open the picture of exactly what your screen must look like (taken in Packet Tracer 9.0.1). They are closed by default so the text stays easy to read.
+> * **Exam practice (section 10):** 30 questions with answers, 8 live "what happens if…" demos and 6 build missions. Every demo and mission was done on the tested network and has screenshots.
+> * **Ready-made configurations:** the folder [`configs/`](configs/) has the full configuration of every router, switch and the ASA, one text file per device, so you can compare your work.
 
 ![The finished network](images/20-full-topology.png)
 
