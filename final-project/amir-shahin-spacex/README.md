@@ -648,7 +648,13 @@ You can paste the whole block at once.
 
 **1. Open it:** click `TLV-SW-DIST1` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
-   ![The CLI tab: answer no](images/08-cli-initial-dialog.png)
+*What the CLI of a brand-new TLV-SW-DIST1 shows (boot messages; scroll down to the yes/no question)*:
+
+![TLV-SW-DIST1 first boot](images/devices/TLV-SW-DIST1/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![TLV-SW-DIST1 prompt](images/devices/TLV-SW-DIST1/01-prompt.png)
 
 **2. Enter configuration mode:**
 
@@ -657,7 +663,7 @@ enable
 configure terminal
 ```
 
-![Typing in the CLI](images/09-cli-typing.png)
+![TLV-SW-DIST1 configuration mode](images/devices/TLV-SW-DIST1/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -695,6 +701,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST1 step 3.1](images/devices/TLV-SW-DIST1/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -714,6 +724,10 @@ vtp password spacexVTP
 | `vtp password spacexVTP` | VTP password, so a foreign switch can't inject or delete VLANs. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST1 step 3.2](images/devices/TLV-SW-DIST1/g02-vtp.png)
 
 **3.3 Create the VLANs**
 
@@ -753,6 +767,10 @@ vlan 160
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST1 step 3.3](images/devices/TLV-SW-DIST1/g03-vlans.png)
+
 **3.4 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -772,6 +790,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST1 step 3.4](images/devices/TLV-SW-DIST1/g04-trunk.png)
 
 **3.5 Shut down the unused ports**
 
@@ -793,6 +815,10 @@ interface range fa0/5 - 23 , gi0/2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST1 step 3.5](images/devices/TLV-SW-DIST1/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -810,6 +836,10 @@ spanning-tree vlan 100,120,140,160 root primary
 | `spanning-tree vlan 100,120,140,160 root primary` | Make this switch the STP **root** (center of the tree) for these VLANs: it gets the lowest priority (24576). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST1 step 3.6](images/devices/TLV-SW-DIST1/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -837,6 +867,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST1 step 3.7](images/devices/TLV-SW-DIST1/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -860,6 +894,10 @@ ip default-gateway 192.168.100.254
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST1 step 3.8](images/devices/TLV-SW-DIST1/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -891,6 +929,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![TLV-SW-DIST1 step 3.9](images/devices/TLV-SW-DIST1/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -900,6 +944,8 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![TLV-SW-DIST1 saved](images/devices/TLV-SW-DIST1/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
@@ -907,6 +953,16 @@ You must see `[OK]`. **Later, when you come back to this device:** it asks `Pass
 | `show vtp status` | `VTP Operating Mode : Server`, `VTP Domain Name : TLV` |
 | `show vlan brief` | your 4 VLANs: 100 MANAGEMENT, 120 STARLINK-SALES, 140 CUSTOMER-SERVICE, 160 SERVERS |
 | `show interfaces trunk` | Fa0/1-4, Fa0/24 and Gig0/1 trunking (only after the other side is configured too) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![TLV-SW-DIST1 check](images/devices/TLV-SW-DIST1/c01-show_vtp_status.png)
+
+![TLV-SW-DIST1 check](images/devices/TLV-SW-DIST1/c02-show_vlan_brief.png)
+
+![TLV-SW-DIST1 check](images/devices/TLV-SW-DIST1/c03-show_interfaces_trunk.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -925,12 +981,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `TLV-SW-DIST2` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new TLV-SW-DIST2 shows (boot messages; scroll down to the yes/no question)*:
+
+![TLV-SW-DIST2 first boot](images/devices/TLV-SW-DIST2/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![TLV-SW-DIST2 prompt](images/devices/TLV-SW-DIST2/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![TLV-SW-DIST2 configuration mode](images/devices/TLV-SW-DIST2/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -968,6 +1034,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST2 step 3.1](images/devices/TLV-SW-DIST2/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -987,6 +1057,10 @@ vtp password spacexVTP
 | `vtp password spacexVTP` | VTP password, so a foreign switch can't inject or delete VLANs. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST2 step 3.2](images/devices/TLV-SW-DIST2/g02-vtp.png)
 
 **3.3 Trunk ports (cables that carry all VLANs)**
 
@@ -1008,6 +1082,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST2 step 3.3](images/devices/TLV-SW-DIST2/g03-trunk.png)
+
 **3.4 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -1028,6 +1106,10 @@ interface range fa0/5 - 23 , gi0/2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST2 step 3.4](images/devices/TLV-SW-DIST2/g04-unused.png)
+
 **3.5 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -1045,6 +1127,10 @@ spanning-tree vlan 100,120,140,160 root secondary
 | `spanning-tree vlan 100,120,140,160 root secondary` | Make this switch the **backup root**: if the root fails, this switch becomes root (priority 28672). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST2 step 3.5](images/devices/TLV-SW-DIST2/g05-stp.png)
 
 **3.6 DHCP Snooping (block fake DHCP servers)**
 
@@ -1072,6 +1158,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST2 step 3.6](images/devices/TLV-SW-DIST2/g06-snoop.png)
+
 **3.7 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -1095,6 +1185,10 @@ ip default-gateway 192.168.100.254
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-DIST2 step 3.7](images/devices/TLV-SW-DIST2/g07-mgmt.png)
 
 **3.8 SSH (encrypted remote management)**
 
@@ -1126,6 +1220,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![TLV-SW-DIST2 step 3.8](images/devices/TLV-SW-DIST2/g08-ssh.png)
+
 **4. Save:**
 
 ```
@@ -1135,12 +1235,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![TLV-SW-DIST2 saved](images/devices/TLV-SW-DIST2/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vtp status` | `Client`, domain `TLV`, `Number of existing VLANs : 9` (the 5 default + your 4: learned from DIST1!) |
 | `show spanning-tree vlan 120` | the Root ID is DIST1's (this switch is not root; it would become root if DIST1 fails) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![TLV-SW-DIST2 check](images/devices/TLV-SW-DIST2/c01-show_vtp_status.png)
+
+![TLV-SW-DIST2 check](images/devices/TLV-SW-DIST2/c02-show_spanning-tree_vlan_120.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -1158,12 +1268,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `TLV-SW-MGMT` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new TLV-SW-MGMT shows (boot messages; scroll down to the yes/no question)*:
+
+![TLV-SW-MGMT first boot](images/devices/TLV-SW-MGMT/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![TLV-SW-MGMT prompt](images/devices/TLV-SW-MGMT/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![TLV-SW-MGMT configuration mode](images/devices/TLV-SW-MGMT/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -1201,6 +1321,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-MGMT step 3.1](images/devices/TLV-SW-MGMT/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -1221,6 +1345,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-MGMT step 3.2](images/devices/TLV-SW-MGMT/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -1240,6 +1368,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-MGMT step 3.3](images/devices/TLV-SW-MGMT/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -1275,6 +1407,10 @@ interface range fa0/1 - 3
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-MGMT step 3.4](images/devices/TLV-SW-MGMT/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -1295,6 +1431,10 @@ interface range fa0/4 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-MGMT step 3.5](images/devices/TLV-SW-MGMT/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -1310,6 +1450,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-MGMT step 3.6](images/devices/TLV-SW-MGMT/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -1337,6 +1481,10 @@ interface range gi0/1 - 2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-MGMT step 3.7](images/devices/TLV-SW-MGMT/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -1360,6 +1508,10 @@ ip default-gateway 192.168.100.254
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-MGMT step 3.8](images/devices/TLV-SW-MGMT/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -1391,6 +1543,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![TLV-SW-MGMT step 3.9](images/devices/TLV-SW-MGMT/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -1400,12 +1558,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![TLV-SW-MGMT saved](images/devices/TLV-SW-MGMT/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 100 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![TLV-SW-MGMT check](images/devices/TLV-SW-MGMT/c01-show_vlan_brief.png)
+
+![TLV-SW-MGMT check](images/devices/TLV-SW-MGMT/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -1423,12 +1591,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `TLV-SW-SALES` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new TLV-SW-SALES shows (boot messages; scroll down to the yes/no question)*:
+
+![TLV-SW-SALES first boot](images/devices/TLV-SW-SALES/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![TLV-SW-SALES prompt](images/devices/TLV-SW-SALES/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![TLV-SW-SALES configuration mode](images/devices/TLV-SW-SALES/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -1466,6 +1644,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SALES step 3.1](images/devices/TLV-SW-SALES/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -1486,6 +1668,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SALES step 3.2](images/devices/TLV-SW-SALES/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -1505,6 +1691,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SALES step 3.3](images/devices/TLV-SW-SALES/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -1540,6 +1730,10 @@ interface range fa0/1 - 3
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SALES step 3.4](images/devices/TLV-SW-SALES/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -1560,6 +1754,10 @@ interface range fa0/4 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SALES step 3.5](images/devices/TLV-SW-SALES/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -1575,6 +1773,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SALES step 3.6](images/devices/TLV-SW-SALES/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -1602,6 +1804,10 @@ interface range gi0/1 - 2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SALES step 3.7](images/devices/TLV-SW-SALES/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -1625,6 +1831,10 @@ ip default-gateway 192.168.100.254
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SALES step 3.8](images/devices/TLV-SW-SALES/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -1656,6 +1866,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![TLV-SW-SALES step 3.9](images/devices/TLV-SW-SALES/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -1665,12 +1881,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![TLV-SW-SALES saved](images/devices/TLV-SW-SALES/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 120 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![TLV-SW-SALES check](images/devices/TLV-SW-SALES/c01-show_vlan_brief.png)
+
+![TLV-SW-SALES check](images/devices/TLV-SW-SALES/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -1688,12 +1914,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `TLV-SW-CS` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new TLV-SW-CS shows (boot messages; scroll down to the yes/no question)*:
+
+![TLV-SW-CS first boot](images/devices/TLV-SW-CS/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![TLV-SW-CS prompt](images/devices/TLV-SW-CS/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![TLV-SW-CS configuration mode](images/devices/TLV-SW-CS/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -1731,6 +1967,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-CS step 3.1](images/devices/TLV-SW-CS/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -1751,6 +1991,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-CS step 3.2](images/devices/TLV-SW-CS/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -1770,6 +2014,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-CS step 3.3](images/devices/TLV-SW-CS/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -1805,6 +2053,10 @@ interface range fa0/1 - 3
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-CS step 3.4](images/devices/TLV-SW-CS/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -1825,6 +2077,10 @@ interface range fa0/4 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-CS step 3.5](images/devices/TLV-SW-CS/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -1840,6 +2096,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-CS step 3.6](images/devices/TLV-SW-CS/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -1867,6 +2127,10 @@ interface range gi0/1 - 2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-CS step 3.7](images/devices/TLV-SW-CS/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -1890,6 +2154,10 @@ ip default-gateway 192.168.100.254
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-CS step 3.8](images/devices/TLV-SW-CS/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -1921,6 +2189,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![TLV-SW-CS step 3.9](images/devices/TLV-SW-CS/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -1930,12 +2204,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![TLV-SW-CS saved](images/devices/TLV-SW-CS/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 140 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![TLV-SW-CS check](images/devices/TLV-SW-CS/c01-show_vlan_brief.png)
+
+![TLV-SW-CS check](images/devices/TLV-SW-CS/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -1951,12 +2235,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `TLV-SW-SRV` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new TLV-SW-SRV shows (boot messages; scroll down to the yes/no question)*:
+
+![TLV-SW-SRV first boot](images/devices/TLV-SW-SRV/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![TLV-SW-SRV prompt](images/devices/TLV-SW-SRV/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![TLV-SW-SRV configuration mode](images/devices/TLV-SW-SRV/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -1994,6 +2288,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SRV step 3.1](images/devices/TLV-SW-SRV/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -2014,6 +2312,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SRV step 3.2](images/devices/TLV-SW-SRV/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -2033,6 +2335,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SRV step 3.3](images/devices/TLV-SW-SRV/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -2068,6 +2374,10 @@ interface range fa0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SRV step 3.4](images/devices/TLV-SW-SRV/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -2088,6 +2398,10 @@ interface range fa0/2 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SRV step 3.5](images/devices/TLV-SW-SRV/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -2103,6 +2417,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SRV step 3.6](images/devices/TLV-SW-SRV/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -2130,6 +2448,10 @@ interface range gi0/1 - 2 , fa0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SRV step 3.7](images/devices/TLV-SW-SRV/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -2153,6 +2475,10 @@ ip default-gateway 192.168.100.254
 | `ip default-gateway 192.168.100.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.100.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-SW-SRV step 3.8](images/devices/TLV-SW-SRV/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -2184,6 +2510,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![TLV-SW-SRV step 3.9](images/devices/TLV-SW-SRV/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -2193,12 +2525,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![TLV-SW-SRV saved](images/devices/TLV-SW-SRV/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 160 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![TLV-SW-SRV check](images/devices/TLV-SW-SRV/c01-show_vlan_brief.png)
+
+![TLV-SW-SRV check](images/devices/TLV-SW-SRV/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -2219,12 +2561,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-SW-DIST1` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new YOK-SW-DIST1 shows (boot messages; scroll down to the yes/no question)*:
+
+![YOK-SW-DIST1 first boot](images/devices/YOK-SW-DIST1/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![YOK-SW-DIST1 prompt](images/devices/YOK-SW-DIST1/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-SW-DIST1 configuration mode](images/devices/YOK-SW-DIST1/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -2262,6 +2614,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-DIST1 step 3.1](images/devices/YOK-SW-DIST1/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -2281,6 +2637,10 @@ vtp password spacexVTP
 | `vtp password spacexVTP` | VTP password, so a foreign switch can't inject or delete VLANs. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-DIST1 step 3.2](images/devices/YOK-SW-DIST1/g02-vtp.png)
 
 **3.3 Create the VLANs**
 
@@ -2320,6 +2680,10 @@ vlan 13
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-DIST1 step 3.3](images/devices/YOK-SW-DIST1/g03-vlans.png)
+
 **3.4 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -2339,6 +2703,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-DIST1 step 3.4](images/devices/YOK-SW-DIST1/g04-trunk.png)
 
 **3.5 Shut down the unused ports**
 
@@ -2360,6 +2728,10 @@ interface range fa0/5 - 23 , gi0/2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-DIST1 step 3.5](images/devices/YOK-SW-DIST1/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -2377,6 +2749,10 @@ spanning-tree vlan 10,11,12,13 root secondary
 | `spanning-tree vlan 10,11,12,13 root secondary` | Make this switch the **backup root**: if the root fails, this switch becomes root (priority 28672). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-DIST1 step 3.6](images/devices/YOK-SW-DIST1/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -2404,6 +2780,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-DIST1 step 3.7](images/devices/YOK-SW-DIST1/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -2427,6 +2807,10 @@ ip default-gateway 192.168.10.254
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-DIST1 step 3.8](images/devices/YOK-SW-DIST1/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -2458,6 +2842,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![YOK-SW-DIST1 step 3.9](images/devices/YOK-SW-DIST1/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -2467,6 +2857,8 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![YOK-SW-DIST1 saved](images/devices/YOK-SW-DIST1/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
@@ -2474,6 +2866,16 @@ You must see `[OK]`. **Later, when you come back to this device:** it asks `Pass
 | `show vtp status` | `VTP Operating Mode : Server`, `VTP Domain Name : YOK` |
 | `show vlan brief` | your 4 VLANs: 10 MANAGEMENT, 11 SOFTWARE-ENG, 12 AVIONICS, 13 SERVERS |
 | `show interfaces trunk` | Fa0/1-4, Fa0/24 and Gig0/1 trunking (only after the other side is configured too) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-SW-DIST1 check](images/devices/YOK-SW-DIST1/c01-show_vtp_status.png)
+
+![YOK-SW-DIST1 check](images/devices/YOK-SW-DIST1/c02-show_vlan_brief.png)
+
+![YOK-SW-DIST1 check](images/devices/YOK-SW-DIST1/c03-show_interfaces_trunk.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -2492,12 +2894,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-MLS-CORE` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new YOK-MLS-CORE shows (boot messages; scroll down to the yes/no question)*:
+
+![YOK-MLS-CORE first boot](images/devices/YOK-MLS-CORE/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![YOK-MLS-CORE prompt](images/devices/YOK-MLS-CORE/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-MLS-CORE configuration mode](images/devices/YOK-MLS-CORE/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -2535,6 +2947,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-MLS-CORE step 3.1](images/devices/YOK-MLS-CORE/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -2554,6 +2970,10 @@ vtp password spacexVTP
 | `vtp password spacexVTP` | VTP password, so a foreign switch can't inject or delete VLANs. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-MLS-CORE step 3.2](images/devices/YOK-MLS-CORE/g02-vtp.png)
 
 **3.3 Trunk ports (cables that carry all VLANs)**
 
@@ -2577,6 +2997,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-MLS-CORE step 3.3](images/devices/YOK-MLS-CORE/g03-trunk.png)
+
 **3.4 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -2597,6 +3021,10 @@ interface range fa0/5 - 23 , gi0/2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-MLS-CORE step 3.4](images/devices/YOK-MLS-CORE/g04-unused.png)
+
 **3.5 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -2614,6 +3042,10 @@ spanning-tree vlan 10,11,12,13 root primary
 | `spanning-tree vlan 10,11,12,13 root primary` | Make this switch the STP **root** (center of the tree) for these VLANs: it gets the lowest priority (24576). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-MLS-CORE step 3.5](images/devices/YOK-MLS-CORE/g05-stp.png)
 
 **3.6 DHCP Snooping (block fake DHCP servers)**
 
@@ -2641,6 +3073,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-MLS-CORE step 3.6](images/devices/YOK-MLS-CORE/g06-snoop.png)
+
 **3.7 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -2664,6 +3100,10 @@ ip default-gateway 192.168.10.254
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-MLS-CORE step 3.7](images/devices/YOK-MLS-CORE/g07-mgmt.png)
 
 **3.8 SSH (encrypted remote management)**
 
@@ -2695,6 +3135,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![YOK-MLS-CORE step 3.8](images/devices/YOK-MLS-CORE/g08-ssh.png)
+
 **4. Save:**
 
 ```
@@ -2704,12 +3150,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![YOK-MLS-CORE saved](images/devices/YOK-MLS-CORE/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vtp status` | `Client`, domain `YOK`, `Number of existing VLANs : 9` (the 5 default + your 4: learned from DIST1!) |
 | `show spanning-tree vlan 11` | `This bridge is the root` |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-MLS-CORE check](images/devices/YOK-MLS-CORE/c01-show_vtp_status.png)
+
+![YOK-MLS-CORE check](images/devices/YOK-MLS-CORE/c02-show_spanning-tree_vlan_11.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -2727,12 +3183,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-SW-MGMT` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new YOK-SW-MGMT shows (boot messages; scroll down to the yes/no question)*:
+
+![YOK-SW-MGMT first boot](images/devices/YOK-SW-MGMT/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![YOK-SW-MGMT prompt](images/devices/YOK-SW-MGMT/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-SW-MGMT configuration mode](images/devices/YOK-SW-MGMT/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -2770,6 +3236,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-MGMT step 3.1](images/devices/YOK-SW-MGMT/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -2790,6 +3260,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-MGMT step 3.2](images/devices/YOK-SW-MGMT/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -2809,6 +3283,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-MGMT step 3.3](images/devices/YOK-SW-MGMT/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -2844,6 +3322,10 @@ interface range fa0/1 - 3
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-MGMT step 3.4](images/devices/YOK-SW-MGMT/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -2864,6 +3346,10 @@ interface range fa0/4 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-MGMT step 3.5](images/devices/YOK-SW-MGMT/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -2879,6 +3365,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-MGMT step 3.6](images/devices/YOK-SW-MGMT/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -2906,6 +3396,10 @@ interface range gi0/1 - 2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-MGMT step 3.7](images/devices/YOK-SW-MGMT/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -2929,6 +3423,10 @@ ip default-gateway 192.168.10.254
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-MGMT step 3.8](images/devices/YOK-SW-MGMT/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -2960,6 +3458,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![YOK-SW-MGMT step 3.9](images/devices/YOK-SW-MGMT/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -2969,12 +3473,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![YOK-SW-MGMT saved](images/devices/YOK-SW-MGMT/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 10 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-SW-MGMT check](images/devices/YOK-SW-MGMT/c01-show_vlan_brief.png)
+
+![YOK-SW-MGMT check](images/devices/YOK-SW-MGMT/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -2992,12 +3506,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-SW-SOFT` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new YOK-SW-SOFT shows (boot messages; scroll down to the yes/no question)*:
+
+![YOK-SW-SOFT first boot](images/devices/YOK-SW-SOFT/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![YOK-SW-SOFT prompt](images/devices/YOK-SW-SOFT/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-SW-SOFT configuration mode](images/devices/YOK-SW-SOFT/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -3035,6 +3559,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SOFT step 3.1](images/devices/YOK-SW-SOFT/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -3055,6 +3583,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SOFT step 3.2](images/devices/YOK-SW-SOFT/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -3074,6 +3606,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SOFT step 3.3](images/devices/YOK-SW-SOFT/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -3109,6 +3645,10 @@ interface range fa0/1 - 3
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SOFT step 3.4](images/devices/YOK-SW-SOFT/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -3129,6 +3669,10 @@ interface range fa0/4 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SOFT step 3.5](images/devices/YOK-SW-SOFT/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -3144,6 +3688,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SOFT step 3.6](images/devices/YOK-SW-SOFT/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -3171,6 +3719,10 @@ interface range gi0/1 - 2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SOFT step 3.7](images/devices/YOK-SW-SOFT/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -3194,6 +3746,10 @@ ip default-gateway 192.168.10.254
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SOFT step 3.8](images/devices/YOK-SW-SOFT/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -3225,6 +3781,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![YOK-SW-SOFT step 3.9](images/devices/YOK-SW-SOFT/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -3234,12 +3796,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![YOK-SW-SOFT saved](images/devices/YOK-SW-SOFT/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 11 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-SW-SOFT check](images/devices/YOK-SW-SOFT/c01-show_vlan_brief.png)
+
+![YOK-SW-SOFT check](images/devices/YOK-SW-SOFT/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -3257,12 +3829,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-SW-AVIO` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new YOK-SW-AVIO shows (boot messages; scroll down to the yes/no question)*:
+
+![YOK-SW-AVIO first boot](images/devices/YOK-SW-AVIO/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![YOK-SW-AVIO prompt](images/devices/YOK-SW-AVIO/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-SW-AVIO configuration mode](images/devices/YOK-SW-AVIO/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -3300,6 +3882,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-AVIO step 3.1](images/devices/YOK-SW-AVIO/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -3320,6 +3906,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-AVIO step 3.2](images/devices/YOK-SW-AVIO/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -3339,6 +3929,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-AVIO step 3.3](images/devices/YOK-SW-AVIO/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -3374,6 +3968,10 @@ interface range fa0/1 - 3
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-AVIO step 3.4](images/devices/YOK-SW-AVIO/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -3394,6 +3992,10 @@ interface range fa0/4 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-AVIO step 3.5](images/devices/YOK-SW-AVIO/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -3409,6 +4011,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-AVIO step 3.6](images/devices/YOK-SW-AVIO/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -3436,6 +4042,10 @@ interface range gi0/1 - 2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-AVIO step 3.7](images/devices/YOK-SW-AVIO/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -3459,6 +4069,10 @@ ip default-gateway 192.168.10.254
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-AVIO step 3.8](images/devices/YOK-SW-AVIO/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -3490,6 +4104,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![YOK-SW-AVIO step 3.9](images/devices/YOK-SW-AVIO/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -3499,12 +4119,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![YOK-SW-AVIO saved](images/devices/YOK-SW-AVIO/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 12 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-SW-AVIO check](images/devices/YOK-SW-AVIO/c01-show_vlan_brief.png)
+
+![YOK-SW-AVIO check](images/devices/YOK-SW-AVIO/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -3520,12 +4150,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-SW-SRV` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new YOK-SW-SRV shows (boot messages; scroll down to the yes/no question)*:
+
+![YOK-SW-SRV first boot](images/devices/YOK-SW-SRV/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![YOK-SW-SRV prompt](images/devices/YOK-SW-SRV/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-SW-SRV configuration mode](images/devices/YOK-SW-SRV/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -3563,6 +4203,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SRV step 3.1](images/devices/YOK-SW-SRV/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -3583,6 +4227,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SRV step 3.2](images/devices/YOK-SW-SRV/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -3602,6 +4250,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SRV step 3.3](images/devices/YOK-SW-SRV/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -3637,6 +4289,10 @@ interface range fa0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SRV step 3.4](images/devices/YOK-SW-SRV/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -3657,6 +4313,10 @@ interface range fa0/2 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SRV step 3.5](images/devices/YOK-SW-SRV/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -3672,6 +4332,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SRV step 3.6](images/devices/YOK-SW-SRV/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -3699,6 +4363,10 @@ interface range gi0/1 - 2 , fa0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SRV step 3.7](images/devices/YOK-SW-SRV/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -3722,6 +4390,10 @@ ip default-gateway 192.168.10.254
 | `ip default-gateway 192.168.10.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.10.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-SW-SRV step 3.8](images/devices/YOK-SW-SRV/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -3753,6 +4425,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![YOK-SW-SRV step 3.9](images/devices/YOK-SW-SRV/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -3762,12 +4440,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![YOK-SW-SRV saved](images/devices/YOK-SW-SRV/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 13 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-SW-SRV check](images/devices/YOK-SW-SRV/c01-show_vlan_brief.png)
+
+![YOK-SW-SRV check](images/devices/YOK-SW-SRV/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -3788,12 +4476,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `MR-SW-DIST1` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new MR-SW-DIST1 shows (boot messages; scroll down to the yes/no question)*:
+
+![MR-SW-DIST1 first boot](images/devices/MR-SW-DIST1/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![MR-SW-DIST1 prompt](images/devices/MR-SW-DIST1/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![MR-SW-DIST1 configuration mode](images/devices/MR-SW-DIST1/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -3831,6 +4529,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST1 step 3.1](images/devices/MR-SW-DIST1/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -3850,6 +4552,10 @@ vtp password spacexVTP
 | `vtp password spacexVTP` | VTP password, so a foreign switch can't inject or delete VLANs. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST1 step 3.2](images/devices/MR-SW-DIST1/g02-vtp.png)
 
 **3.3 Create the VLANs**
 
@@ -3889,6 +4595,10 @@ vlan 210
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST1 step 3.3](images/devices/MR-SW-DIST1/g03-vlans.png)
+
 **3.4 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -3908,6 +4618,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST1 step 3.4](images/devices/MR-SW-DIST1/g04-trunk.png)
 
 **3.5 Shut down the unused ports**
 
@@ -3929,6 +4643,10 @@ interface range fa0/5 - 23 , gi0/2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST1 step 3.5](images/devices/MR-SW-DIST1/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -3946,6 +4664,10 @@ spanning-tree vlan 180,190,200,210 root primary
 | `spanning-tree vlan 180,190,200,210 root primary` | Make this switch the STP **root** (center of the tree) for these VLANs: it gets the lowest priority (24576). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST1 step 3.6](images/devices/MR-SW-DIST1/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -3973,6 +4695,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST1 step 3.7](images/devices/MR-SW-DIST1/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -3996,6 +4722,10 @@ ip default-gateway 192.168.180.254
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST1 step 3.8](images/devices/MR-SW-DIST1/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -4027,6 +4757,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![MR-SW-DIST1 step 3.9](images/devices/MR-SW-DIST1/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -4036,6 +4772,8 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![MR-SW-DIST1 saved](images/devices/MR-SW-DIST1/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
@@ -4043,6 +4781,16 @@ You must see `[OK]`. **Later, when you come back to this device:** it asks `Pass
 | `show vtp status` | `VTP Operating Mode : Server`, `VTP Domain Name : MR` |
 | `show vlan brief` | your 4 VLANs: 180 MANAGEMENT, 190 GROUND-STATION, 200 SATELLITE-CTRL, 210 SERVERS |
 | `show interfaces trunk` | Fa0/1-4, Fa0/24 and Gig0/1 trunking (only after the other side is configured too) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![MR-SW-DIST1 check](images/devices/MR-SW-DIST1/c01-show_vtp_status.png)
+
+![MR-SW-DIST1 check](images/devices/MR-SW-DIST1/c02-show_vlan_brief.png)
+
+![MR-SW-DIST1 check](images/devices/MR-SW-DIST1/c03-show_interfaces_trunk.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -4061,12 +4809,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `MR-SW-DIST2` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new MR-SW-DIST2 shows (boot messages; scroll down to the yes/no question)*:
+
+![MR-SW-DIST2 first boot](images/devices/MR-SW-DIST2/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![MR-SW-DIST2 prompt](images/devices/MR-SW-DIST2/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![MR-SW-DIST2 configuration mode](images/devices/MR-SW-DIST2/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -4104,6 +4862,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST2 step 3.1](images/devices/MR-SW-DIST2/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -4123,6 +4885,10 @@ vtp password spacexVTP
 | `vtp password spacexVTP` | VTP password, so a foreign switch can't inject or delete VLANs. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST2 step 3.2](images/devices/MR-SW-DIST2/g02-vtp.png)
 
 **3.3 Trunk ports (cables that carry all VLANs)**
 
@@ -4144,6 +4910,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST2 step 3.3](images/devices/MR-SW-DIST2/g03-trunk.png)
+
 **3.4 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -4164,6 +4934,10 @@ interface range fa0/5 - 23 , gi0/2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST2 step 3.4](images/devices/MR-SW-DIST2/g04-unused.png)
+
 **3.5 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -4181,6 +4955,10 @@ spanning-tree vlan 180,190,200,210 root secondary
 | `spanning-tree vlan 180,190,200,210 root secondary` | Make this switch the **backup root**: if the root fails, this switch becomes root (priority 28672). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST2 step 3.5](images/devices/MR-SW-DIST2/g05-stp.png)
 
 **3.6 DHCP Snooping (block fake DHCP servers)**
 
@@ -4208,6 +4986,10 @@ interface range fa0/1 - 4 , fa0/24 , gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST2 step 3.6](images/devices/MR-SW-DIST2/g06-snoop.png)
+
 **3.7 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -4231,6 +5013,10 @@ ip default-gateway 192.168.180.254
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-DIST2 step 3.7](images/devices/MR-SW-DIST2/g07-mgmt.png)
 
 **3.8 SSH (encrypted remote management)**
 
@@ -4262,6 +5048,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![MR-SW-DIST2 step 3.8](images/devices/MR-SW-DIST2/g08-ssh.png)
+
 **4. Save:**
 
 ```
@@ -4271,12 +5063,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![MR-SW-DIST2 saved](images/devices/MR-SW-DIST2/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vtp status` | `Client`, domain `MR`, `Number of existing VLANs : 9` (the 5 default + your 4: learned from DIST1!) |
 | `show spanning-tree vlan 190` | the Root ID is DIST1's (this switch is not root; it would become root if DIST1 fails) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![MR-SW-DIST2 check](images/devices/MR-SW-DIST2/c01-show_vtp_status.png)
+
+![MR-SW-DIST2 check](images/devices/MR-SW-DIST2/c02-show_spanning-tree_vlan_190.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -4294,12 +5096,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `MR-SW-MGMT` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new MR-SW-MGMT shows (boot messages; scroll down to the yes/no question)*:
+
+![MR-SW-MGMT first boot](images/devices/MR-SW-MGMT/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![MR-SW-MGMT prompt](images/devices/MR-SW-MGMT/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![MR-SW-MGMT configuration mode](images/devices/MR-SW-MGMT/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -4337,6 +5149,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-MGMT step 3.1](images/devices/MR-SW-MGMT/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -4357,6 +5173,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-MGMT step 3.2](images/devices/MR-SW-MGMT/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -4376,6 +5196,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-MGMT step 3.3](images/devices/MR-SW-MGMT/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -4411,6 +5235,10 @@ interface range fa0/1 - 3
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-MGMT step 3.4](images/devices/MR-SW-MGMT/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -4431,6 +5259,10 @@ interface range fa0/4 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-MGMT step 3.5](images/devices/MR-SW-MGMT/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -4446,6 +5278,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-MGMT step 3.6](images/devices/MR-SW-MGMT/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -4473,6 +5309,10 @@ interface range gi0/1 - 2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-MGMT step 3.7](images/devices/MR-SW-MGMT/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -4496,6 +5336,10 @@ ip default-gateway 192.168.180.254
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-MGMT step 3.8](images/devices/MR-SW-MGMT/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -4527,6 +5371,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![MR-SW-MGMT step 3.9](images/devices/MR-SW-MGMT/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -4536,12 +5386,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![MR-SW-MGMT saved](images/devices/MR-SW-MGMT/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 180 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![MR-SW-MGMT check](images/devices/MR-SW-MGMT/c01-show_vlan_brief.png)
+
+![MR-SW-MGMT check](images/devices/MR-SW-MGMT/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -4559,12 +5419,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `MR-SW-GROUND` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new MR-SW-GROUND shows (boot messages; scroll down to the yes/no question)*:
+
+![MR-SW-GROUND first boot](images/devices/MR-SW-GROUND/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![MR-SW-GROUND prompt](images/devices/MR-SW-GROUND/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![MR-SW-GROUND configuration mode](images/devices/MR-SW-GROUND/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -4602,6 +5472,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-GROUND step 3.1](images/devices/MR-SW-GROUND/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -4622,6 +5496,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-GROUND step 3.2](images/devices/MR-SW-GROUND/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -4641,6 +5519,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-GROUND step 3.3](images/devices/MR-SW-GROUND/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -4676,6 +5558,10 @@ interface range fa0/1 - 3
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-GROUND step 3.4](images/devices/MR-SW-GROUND/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -4696,6 +5582,10 @@ interface range fa0/4 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-GROUND step 3.5](images/devices/MR-SW-GROUND/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -4711,6 +5601,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-GROUND step 3.6](images/devices/MR-SW-GROUND/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -4738,6 +5632,10 @@ interface range gi0/1 - 2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-GROUND step 3.7](images/devices/MR-SW-GROUND/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -4761,6 +5659,10 @@ ip default-gateway 192.168.180.254
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-GROUND step 3.8](images/devices/MR-SW-GROUND/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -4792,6 +5694,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![MR-SW-GROUND step 3.9](images/devices/MR-SW-GROUND/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -4801,12 +5709,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![MR-SW-GROUND saved](images/devices/MR-SW-GROUND/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 190 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![MR-SW-GROUND check](images/devices/MR-SW-GROUND/c01-show_vlan_brief.png)
+
+![MR-SW-GROUND check](images/devices/MR-SW-GROUND/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -4824,12 +5742,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `MR-SW-SAT` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new MR-SW-SAT shows (boot messages; scroll down to the yes/no question)*:
+
+![MR-SW-SAT first boot](images/devices/MR-SW-SAT/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![MR-SW-SAT prompt](images/devices/MR-SW-SAT/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![MR-SW-SAT configuration mode](images/devices/MR-SW-SAT/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -4867,6 +5795,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SAT step 3.1](images/devices/MR-SW-SAT/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -4887,6 +5819,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SAT step 3.2](images/devices/MR-SW-SAT/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -4906,6 +5842,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SAT step 3.3](images/devices/MR-SW-SAT/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -4941,6 +5881,10 @@ interface range fa0/1 - 3
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SAT step 3.4](images/devices/MR-SW-SAT/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -4961,6 +5905,10 @@ interface range fa0/4 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SAT step 3.5](images/devices/MR-SW-SAT/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -4976,6 +5924,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SAT step 3.6](images/devices/MR-SW-SAT/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -5003,6 +5955,10 @@ interface range gi0/1 - 2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SAT step 3.7](images/devices/MR-SW-SAT/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -5026,6 +5982,10 @@ ip default-gateway 192.168.180.254
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SAT step 3.8](images/devices/MR-SW-SAT/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -5057,6 +6017,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![MR-SW-SAT step 3.9](images/devices/MR-SW-SAT/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -5066,12 +6032,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![MR-SW-SAT saved](images/devices/MR-SW-SAT/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 200 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![MR-SW-SAT check](images/devices/MR-SW-SAT/c01-show_vlan_brief.png)
+
+![MR-SW-SAT check](images/devices/MR-SW-SAT/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -5087,12 +6063,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `MR-SW-SRV` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+*What the CLI of a brand-new MR-SW-SRV shows (boot messages; scroll down to the yes/no question)*:
+
+![MR-SW-SRV first boot](images/devices/MR-SW-SRV/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![MR-SW-SRV prompt](images/devices/MR-SW-SRV/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![MR-SW-SRV configuration mode](images/devices/MR-SW-SRV/02-config-mode.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -5130,6 +6116,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SRV step 3.1](images/devices/MR-SW-SRV/g01-basic.png)
+
 **3.2 VTP: share the VLANs automatically**
 
 *Why:* Instead of creating the VLANs on 6 switches by hand, we create them **once** on DIST1 (VTP server); every other switch with the same VTP domain + password learns them through the trunks.
@@ -5150,6 +6140,10 @@ vtp password spacexVTP
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SRV step 3.2](images/devices/MR-SW-SRV/g02-vtp.png)
+
 **3.3 Trunk ports (cables that carry all VLANs)**
 
 *Why:* These ports connect to other switches or to the router. They must carry **all** VLANs, so they are trunks.
@@ -5169,6 +6163,10 @@ interface range gi0/1 - 2
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SRV step 3.3](images/devices/MR-SW-SRV/g03-trunk.png)
 
 **3.4 Department ports + port security**
 
@@ -5204,6 +6202,10 @@ interface range fa0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SRV step 3.4](images/devices/MR-SW-SRV/g04-access.png)
+
 **3.5 Shut down the unused ports**
 
 *Why:* Ports that nobody uses are closed, so nobody can plug in a foreign device.
@@ -5224,6 +6226,10 @@ interface range fa0/2 - 24
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SRV step 3.5](images/devices/MR-SW-SRV/g05-unused.png)
+
 **3.6 Spanning Tree (no loops)**
 
 *Why:* Every department switch has two uplinks (to DIST1 and DIST2) = a loop. Spanning Tree blocks one uplink and opens it automatically if the other one breaks. We choose the root ourselves so traffic flows towards the main router. **Why does one uplink stay orange?** That's STP blocking it, which is normal and correct.
@@ -5239,6 +6245,10 @@ spanning-tree mode rapid-pvst
 | `spanning-tree mode rapid-pvst` | Use Rapid PVST+, the fast version of Spanning Tree (one tree per VLAN). It prevents loops between the redundant cables. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SRV step 3.6](images/devices/MR-SW-SRV/g06-stp.png)
 
 **3.7 DHCP Snooping (block fake DHCP servers)**
 
@@ -5266,6 +6276,10 @@ interface range gi0/1 - 2 , fa0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SRV step 3.7](images/devices/MR-SW-SRV/g07-snoop.png)
+
 **3.8 Management address of the switch**
 
 *Why:* The switch needs its own IP address so the admin can connect to it with SSH. It lives in the MANAGEMENT VLAN.
@@ -5289,6 +6303,10 @@ ip default-gateway 192.168.180.254
 | `ip default-gateway 192.168.180.254` | Where the switch sends traffic to other networks: the HSRP virtual gateway `192.168.180.254`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-SW-SRV step 3.8](images/devices/MR-SW-SRV/g08-mgmt.png)
 
 **3.9 SSH (encrypted remote management)**
 
@@ -5320,6 +6338,12 @@ line vty 0 15
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![MR-SW-SRV step 3.9](images/devices/MR-SW-SRV/g09-ssh.png)
+
 **4. Save:**
 
 ```
@@ -5329,12 +6353,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![MR-SW-SRV saved](images/devices/MR-SW-SRV/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show vlan brief` | ports Fa0/1-3 (or Fa0/1 on the server switch) in VLAN 210 |
 | `show port-security` | the ports with `Shutdown` action, MaxSecureAddr 2 |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![MR-SW-SRV check](images/devices/MR-SW-SRV/c01-show_vlan_brief.png)
+
+![MR-SW-SRV check](images/devices/MR-SW-SRV/c02-show_port-security.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -5351,12 +6385,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `TLV-R-MAIN` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new TLV-R-MAIN shows (boot messages; scroll down to the yes/no question)*:
+
+![TLV-R-MAIN first boot](images/devices/TLV-R-MAIN/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![TLV-R-MAIN prompt](images/devices/TLV-R-MAIN/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![TLV-R-MAIN configuration mode](images/devices/TLV-R-MAIN/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -5393,6 +6437,10 @@ line console 0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-MAIN step 3.1](images/devices/TLV-R-MAIN/g01-basic.png)
 
 **3.2 Router-on-a-stick: one sub-interface per VLAN + HSRP + DHCP relay**
 
@@ -5484,6 +6532,12 @@ interface gi0/0.160
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-MAIN step 3.2](images/devices/TLV-R-MAIN/g02a-subif.png)
+
+![TLV-R-MAIN step 3.2](images/devices/TLV-R-MAIN/g02b-subif.png)
+
 **3.3 WAN ports (serial links)**
 
 *Why:* Serial links connect the routers of the WAN.
@@ -5507,6 +6561,10 @@ interface s0/0/0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-MAIN step 3.3](images/devices/TLV-R-MAIN/g03-wan.png)
 
 **3.4 ACL: a department may not reach the MANAGEMENT VLAN**
 
@@ -5535,6 +6593,10 @@ interface gi0/0.140
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-MAIN step 3.4](images/devices/TLV-R-MAIN/g04-acl.png)
 
 **3.5 OSPF routing**
 
@@ -5566,6 +6628,10 @@ router ospf 1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-MAIN step 3.5](images/devices/TLV-R-MAIN/g05-ospf.png)
+
 **3.6 SSH (encrypted remote management)**
 
 *Why:* SSH = encrypted remote login (Telnet sends passwords in clear text). SSH needs a domain name, a user and RSA keys.
@@ -5587,6 +6653,12 @@ ip ssh version 2
 | `ip ssh version 2` | Use SSH version 2 (the secure one). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![TLV-R-MAIN step 3.6](images/devices/TLV-R-MAIN/g06-ssh.png)
 
 **3.7 AAA + RADIUS + SSH rules (who may log in, from where)**
 
@@ -5632,6 +6704,10 @@ line vty 0 4
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-MAIN step 3.7](images/devices/TLV-R-MAIN/g07-aaa.png)
+
 **3.8 Time (NTP) and logs (Syslog)**
 
 *Why:* All devices take the same correct time from the server (needed for logs), and send their messages to the Syslog server.
@@ -5660,6 +6736,10 @@ logging host 192.168.160.1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-MAIN step 3.8](images/devices/TLV-R-MAIN/g08-ntp.png)
+
 **4. Save:**
 
 ```
@@ -5669,12 +6749,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Username:` → `admin`, `Password:` → `spacexADM1`; then `enable` → `spacexEN1`.
 
+![TLV-R-MAIN saved](images/devices/TLV-R-MAIN/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show ip interface brief` | all `GigabitEthernet0/0.x` sub-interfaces `up up`; Serial0/0/0 `up up` after the EDGE is configured |
 | `show standby brief` | after BKP is configured: `Active` on all 4 groups, Virtual IP `.254` |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![TLV-R-MAIN check](images/devices/TLV-R-MAIN/c01-show_ip_interface_brief.png)
+
+![TLV-R-MAIN check](images/devices/TLV-R-MAIN/c02-show_standby_brief.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -5689,12 +6779,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `TLV-R-BKP` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new TLV-R-BKP shows (boot messages; scroll down to the yes/no question)*:
+
+![TLV-R-BKP first boot](images/devices/TLV-R-BKP/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![TLV-R-BKP prompt](images/devices/TLV-R-BKP/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![TLV-R-BKP configuration mode](images/devices/TLV-R-BKP/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -5731,6 +6831,10 @@ line console 0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-BKP step 3.1](images/devices/TLV-R-BKP/g01-basic.png)
 
 **3.2 Router-on-a-stick: one sub-interface per VLAN + HSRP + DHCP relay**
 
@@ -5814,6 +6918,12 @@ interface gi0/0.160
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-BKP step 3.2](images/devices/TLV-R-BKP/g02a-subif.png)
+
+![TLV-R-BKP step 3.2](images/devices/TLV-R-BKP/g02b-subif.png)
+
 **3.3 WAN ports (serial links)**
 
 *Why:* Serial links connect the routers of the WAN.
@@ -5837,6 +6947,10 @@ interface s0/0/0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-BKP step 3.3](images/devices/TLV-R-BKP/g03-wan.png)
 
 **3.4 ACL: a department may not reach the MANAGEMENT VLAN**
 
@@ -5865,6 +6979,10 @@ interface gi0/0.140
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-BKP step 3.4](images/devices/TLV-R-BKP/g04-acl.png)
 
 **3.5 OSPF routing**
 
@@ -5896,6 +7014,10 @@ router ospf 1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-BKP step 3.5](images/devices/TLV-R-BKP/g05-ospf.png)
+
 **3.6 SSH (encrypted remote management)**
 
 *Why:* SSH = encrypted remote login (Telnet sends passwords in clear text). SSH needs a domain name, a user and RSA keys.
@@ -5917,6 +7039,12 @@ ip ssh version 2
 | `ip ssh version 2` | Use SSH version 2 (the secure one). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![TLV-R-BKP step 3.6](images/devices/TLV-R-BKP/g06-ssh.png)
 
 **3.7 AAA + RADIUS + SSH rules (who may log in, from where)**
 
@@ -5962,6 +7090,10 @@ line vty 0 4
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-BKP step 3.7](images/devices/TLV-R-BKP/g07-aaa.png)
+
 **3.8 Time (NTP) and logs (Syslog)**
 
 *Why:* All devices take the same correct time from the server (needed for logs), and send their messages to the Syslog server.
@@ -5990,6 +7122,10 @@ logging host 192.168.160.1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-BKP step 3.8](images/devices/TLV-R-BKP/g08-ntp.png)
+
 **4. Save:**
 
 ```
@@ -5999,11 +7135,19 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Username:` → `admin`, `Password:` → `spacexADM1`; then `enable` → `spacexEN1`.
 
+![TLV-R-BKP saved](images/devices/TLV-R-BKP/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show standby brief` | `Standby` on all 4 groups; Active = `.252` (MAIN) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![TLV-R-BKP check](images/devices/TLV-R-BKP/c01-show_standby_brief.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -6021,12 +7165,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-R-MAIN` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new YOK-R-MAIN shows (boot messages; scroll down to the yes/no question)*:
+
+![YOK-R-MAIN first boot](images/devices/YOK-R-MAIN/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![YOK-R-MAIN prompt](images/devices/YOK-R-MAIN/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-R-MAIN configuration mode](images/devices/YOK-R-MAIN/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -6063,6 +7217,10 @@ line console 0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-MAIN step 3.1](images/devices/YOK-R-MAIN/g01-basic.png)
 
 **3.2 Router-on-a-stick: one sub-interface per VLAN + HSRP + DHCP relay**
 
@@ -6154,6 +7312,12 @@ interface gi0/0.13
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-MAIN step 3.2](images/devices/YOK-R-MAIN/g02a-subif.png)
+
+![YOK-R-MAIN step 3.2](images/devices/YOK-R-MAIN/g02b-subif.png)
+
 **3.3 WAN ports (serial links)**
 
 *Why:* Serial links connect the routers of the WAN.
@@ -6177,6 +7341,10 @@ interface s0/0/0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-MAIN step 3.3](images/devices/YOK-R-MAIN/g03-wan.png)
 
 **3.4 ACL: a department may not reach the MANAGEMENT VLAN**
 
@@ -6205,6 +7373,10 @@ interface gi0/0.12
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-MAIN step 3.4](images/devices/YOK-R-MAIN/g04-acl.png)
 
 **3.5 EIGRP routing**
 
@@ -6240,6 +7412,10 @@ router eigrp 20
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-MAIN step 3.5](images/devices/YOK-R-MAIN/g05-eigrp.png)
+
 **3.6 Port towards the ASA firewall**
 
 *Why:* In Yokneam the internet goes through the ASA firewall, not through the EDGE router.
@@ -6264,6 +7440,10 @@ interface gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-MAIN step 3.6](images/devices/YOK-R-MAIN/g06-toasa.png)
+
 **3.7 Default route (the way to the internet)**
 
 *Why:* Every packet to an unknown destination (= the internet) follows the default route.
@@ -6279,6 +7459,10 @@ ip route 0.0.0.0 0.0.0.0 10.10.10.1
 | `ip route 0.0.0.0 0.0.0.0 10.10.10.1` | **Default route**: everything unknown (the internet) goes to `10.10.10.1`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-MAIN step 3.7](images/devices/YOK-R-MAIN/g07-default.png)
 
 **3.8 SSH (encrypted remote management)**
 
@@ -6301,6 +7485,12 @@ ip ssh version 2
 | `ip ssh version 2` | Use SSH version 2 (the secure one). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![YOK-R-MAIN step 3.8](images/devices/YOK-R-MAIN/g08-ssh.png)
 
 **3.9 AAA + RADIUS + SSH rules (who may log in, from where)**
 
@@ -6346,6 +7536,10 @@ line vty 0 4
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-MAIN step 3.9](images/devices/YOK-R-MAIN/g09-aaa.png)
+
 **3.10 Time (NTP) and logs (Syslog)**
 
 *Why:* All devices take the same correct time from the server (needed for logs), and send their messages to the Syslog server.
@@ -6374,6 +7568,10 @@ logging host 192.168.13.1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-MAIN step 3.10](images/devices/YOK-R-MAIN/g10-ntp.png)
+
 **4. Save:**
 
 ```
@@ -6383,12 +7581,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Username:` → `admin`, `Password:` → `spacexADM1`; then `enable` → `spacexEN1`.
 
+![YOK-R-MAIN saved](images/devices/YOK-R-MAIN/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show ip interface brief` | all `GigabitEthernet0/0.x` sub-interfaces `up up`; Serial0/0/0 `up up` after the EDGE is configured |
 | `show standby brief` | after BKP is configured: `Active` on all 4 groups, Virtual IP `.254` |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-R-MAIN check](images/devices/YOK-R-MAIN/c01-show_ip_interface_brief.png)
+
+![YOK-R-MAIN check](images/devices/YOK-R-MAIN/c02-show_standby_brief.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -6403,12 +7611,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-R-BKP` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new YOK-R-BKP shows (boot messages; scroll down to the yes/no question)*:
+
+![YOK-R-BKP first boot](images/devices/YOK-R-BKP/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![YOK-R-BKP prompt](images/devices/YOK-R-BKP/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-R-BKP configuration mode](images/devices/YOK-R-BKP/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -6445,6 +7663,10 @@ line console 0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-BKP step 3.1](images/devices/YOK-R-BKP/g01-basic.png)
 
 **3.2 Router-on-a-stick: one sub-interface per VLAN + HSRP + DHCP relay**
 
@@ -6528,6 +7750,12 @@ interface gi0/0.13
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-BKP step 3.2](images/devices/YOK-R-BKP/g02a-subif.png)
+
+![YOK-R-BKP step 3.2](images/devices/YOK-R-BKP/g02b-subif.png)
+
 **3.3 WAN ports (serial links)**
 
 *Why:* Serial links connect the routers of the WAN.
@@ -6551,6 +7779,10 @@ interface s0/0/0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-BKP step 3.3](images/devices/YOK-R-BKP/g03-wan.png)
 
 **3.4 ACL: a department may not reach the MANAGEMENT VLAN**
 
@@ -6579,6 +7811,10 @@ interface gi0/0.12
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-BKP step 3.4](images/devices/YOK-R-BKP/g04-acl.png)
 
 **3.5 EIGRP routing**
 
@@ -6610,6 +7846,10 @@ router eigrp 20
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-BKP step 3.5](images/devices/YOK-R-BKP/g05-eigrp.png)
+
 **3.6 SSH (encrypted remote management)**
 
 *Why:* SSH = encrypted remote login (Telnet sends passwords in clear text). SSH needs a domain name, a user and RSA keys.
@@ -6631,6 +7871,12 @@ ip ssh version 2
 | `ip ssh version 2` | Use SSH version 2 (the secure one). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![YOK-R-BKP step 3.6](images/devices/YOK-R-BKP/g06-ssh.png)
 
 **3.7 AAA + RADIUS + SSH rules (who may log in, from where)**
 
@@ -6676,6 +7922,10 @@ line vty 0 4
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-BKP step 3.7](images/devices/YOK-R-BKP/g07-aaa.png)
+
 **3.8 Time (NTP) and logs (Syslog)**
 
 *Why:* All devices take the same correct time from the server (needed for logs), and send their messages to the Syslog server.
@@ -6704,6 +7954,10 @@ logging host 192.168.13.1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-BKP step 3.8](images/devices/YOK-R-BKP/g08-ntp.png)
+
 **4. Save:**
 
 ```
@@ -6713,11 +7967,19 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Username:` → `admin`, `Password:` → `spacexADM1`; then `enable` → `spacexEN1`.
 
+![YOK-R-BKP saved](images/devices/YOK-R-BKP/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show standby brief` | `Standby` on all 4 groups; Active = `.252` (MAIN) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-R-BKP check](images/devices/YOK-R-BKP/c01-show_standby_brief.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -6734,12 +7996,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `MR-R-MAIN` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new MR-R-MAIN shows (boot messages; scroll down to the yes/no question)*:
+
+![MR-R-MAIN first boot](images/devices/MR-R-MAIN/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![MR-R-MAIN prompt](images/devices/MR-R-MAIN/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![MR-R-MAIN configuration mode](images/devices/MR-R-MAIN/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -6776,6 +8048,10 @@ line console 0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-MAIN step 3.1](images/devices/MR-R-MAIN/g01-basic.png)
 
 **3.2 Router-on-a-stick: one sub-interface per VLAN + HSRP + DHCP relay**
 
@@ -6875,6 +8151,12 @@ interface gi0/0.210
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-MAIN step 3.2](images/devices/MR-R-MAIN/g02a-subif.png)
+
+![MR-R-MAIN step 3.2](images/devices/MR-R-MAIN/g02b-subif.png)
+
 **3.3 WAN ports (serial links)**
 
 *Why:* Serial links connect the routers of the WAN.
@@ -6900,6 +8182,10 @@ interface s0/0/0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-MAIN step 3.3](images/devices/MR-R-MAIN/g03-wan.png)
 
 **3.4 ACL: a department may not reach the MANAGEMENT VLAN**
 
@@ -6928,6 +8214,10 @@ interface gi0/0.200
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-MAIN step 3.4](images/devices/MR-R-MAIN/g04-acl.png)
 
 **3.5 OSPF routing**
 
@@ -6959,6 +8249,10 @@ router ospf 1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-MAIN step 3.5](images/devices/MR-R-MAIN/g05-ospf.png)
+
 **3.6 PAT (NAT overload) for the internet**
 
 *Why:* Private addresses (192.168.x.x) don't work on the internet. PAT replaces them with the router's public address.
@@ -6989,6 +8283,10 @@ ip nat inside source list NAT-MR interface s0/0/0 overload
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-MAIN step 3.6](images/devices/MR-R-MAIN/g06-nat.png)
+
 **3.7 SSH (encrypted remote management)**
 
 *Why:* SSH = encrypted remote login (Telnet sends passwords in clear text). SSH needs a domain name, a user and RSA keys.
@@ -7010,6 +8308,12 @@ ip ssh version 2
 | `ip ssh version 2` | Use SSH version 2 (the secure one). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![MR-R-MAIN step 3.7](images/devices/MR-R-MAIN/g07-ssh.png)
 
 **3.8 AAA + RADIUS + SSH rules (who may log in, from where)**
 
@@ -7055,6 +8359,10 @@ line vty 0 4
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-MAIN step 3.8](images/devices/MR-R-MAIN/g08-aaa.png)
+
 **3.9 Time (NTP) and logs (Syslog)**
 
 *Why:* All devices take the same correct time from the server (needed for logs), and send their messages to the Syslog server.
@@ -7083,6 +8391,10 @@ logging host 192.168.210.1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-MAIN step 3.9](images/devices/MR-R-MAIN/g09-ntp.png)
+
 **4. Save:**
 
 ```
@@ -7092,12 +8404,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Username:` → `admin`, `Password:` → `spacexADM1`; then `enable` → `spacexEN1`.
 
+![MR-R-MAIN saved](images/devices/MR-R-MAIN/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show ip interface brief` | all `GigabitEthernet0/0.x` sub-interfaces `up up`; Serial0/0/0 `up up` after the EDGE is configured |
 | `show standby brief` | after BKP is configured: `Active` on all 4 groups, Virtual IP `.254` |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![MR-R-MAIN check](images/devices/MR-R-MAIN/c01-show_ip_interface_brief.png)
+
+![MR-R-MAIN check](images/devices/MR-R-MAIN/c02-show_standby_brief.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -7112,12 +8434,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `MR-R-BKP` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new MR-R-BKP shows (boot messages; scroll down to the yes/no question)*:
+
+![MR-R-BKP first boot](images/devices/MR-R-BKP/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![MR-R-BKP prompt](images/devices/MR-R-BKP/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![MR-R-BKP configuration mode](images/devices/MR-R-BKP/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -7154,6 +8486,10 @@ line console 0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-BKP step 3.1](images/devices/MR-R-BKP/g01-basic.png)
 
 **3.2 Router-on-a-stick: one sub-interface per VLAN + HSRP + DHCP relay**
 
@@ -7245,6 +8581,12 @@ interface gi0/0.210
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-BKP step 3.2](images/devices/MR-R-BKP/g02a-subif.png)
+
+![MR-R-BKP step 3.2](images/devices/MR-R-BKP/g02b-subif.png)
+
 **3.3 WAN ports (serial links)**
 
 *Why:* Serial links connect the routers of the WAN.
@@ -7270,6 +8612,10 @@ interface s0/0/0
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-BKP step 3.3](images/devices/MR-R-BKP/g03-wan.png)
 
 **3.4 ACL: a department may not reach the MANAGEMENT VLAN**
 
@@ -7298,6 +8644,10 @@ interface gi0/0.200
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-BKP step 3.4](images/devices/MR-R-BKP/g04-acl.png)
 
 **3.5 OSPF routing**
 
@@ -7329,6 +8679,10 @@ router ospf 1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-BKP step 3.5](images/devices/MR-R-BKP/g05-ospf.png)
+
 **3.6 PAT (NAT overload) for the internet**
 
 *Why:* Private addresses (192.168.x.x) don't work on the internet. PAT replaces them with the router's public address.
@@ -7359,6 +8713,10 @@ ip nat inside source list NAT-MR interface s0/0/0 overload
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-BKP step 3.6](images/devices/MR-R-BKP/g06-nat.png)
+
 **3.7 SSH (encrypted remote management)**
 
 *Why:* SSH = encrypted remote login (Telnet sends passwords in clear text). SSH needs a domain name, a user and RSA keys.
@@ -7380,6 +8738,12 @@ ip ssh version 2
 | `ip ssh version 2` | Use SSH version 2 (the secure one). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![MR-R-BKP step 3.7](images/devices/MR-R-BKP/g07-ssh.png)
 
 **3.8 AAA + RADIUS + SSH rules (who may log in, from where)**
 
@@ -7425,6 +8789,10 @@ line vty 0 4
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-BKP step 3.8](images/devices/MR-R-BKP/g08-aaa.png)
+
 **3.9 Time (NTP) and logs (Syslog)**
 
 *Why:* All devices take the same correct time from the server (needed for logs), and send their messages to the Syslog server.
@@ -7453,6 +8821,10 @@ logging host 192.168.210.1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-BKP step 3.9](images/devices/MR-R-BKP/g09-ntp.png)
+
 **4. Save:**
 
 ```
@@ -7462,11 +8834,19 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Username:` → `admin`, `Password:` → `spacexADM1`; then `enable` → `spacexEN1`.
 
+![MR-R-BKP saved](images/devices/MR-R-BKP/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show standby brief` | `Standby` on all 4 groups; Active = `.252` (MAIN) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![MR-R-BKP check](images/devices/MR-R-BKP/c01-show_standby_brief.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -7486,12 +8866,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `TLV-R-EDGE` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new TLV-R-EDGE shows (boot messages; scroll down to the yes/no question)*:
+
+![TLV-R-EDGE first boot](images/devices/TLV-R-EDGE/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![TLV-R-EDGE prompt](images/devices/TLV-R-EDGE/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![TLV-R-EDGE configuration mode](images/devices/TLV-R-EDGE/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -7529,6 +8919,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-EDGE step 3.1](images/devices/TLV-R-EDGE/g01-basic.png)
+
 **3.2 SSH (encrypted remote management)**
 
 *Why:* SSH = encrypted remote login (Telnet sends passwords in clear text). SSH needs a domain name, a user and RSA keys.
@@ -7558,6 +8952,12 @@ line vty 0 4
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![TLV-R-EDGE step 3.2](images/devices/TLV-R-EDGE/g02-ssh.png)
 
 **3.3 WAN ports (serial links)**
 
@@ -7609,6 +9009,10 @@ interface s0/1/0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-EDGE step 3.3](images/devices/TLV-R-EDGE/g03-wan.png)
+
 **3.4 OSPF routing**
 
 *Why:* OSPF lets the routers tell each other which networks they know, so every router learns the way to every network automatically.
@@ -7637,6 +9041,10 @@ router ospf 1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-EDGE step 3.4](images/devices/TLV-R-EDGE/g04-ospf.png)
+
 **3.5 Default route (the way to the internet)**
 
 *Why:* Every packet to an unknown destination (= the internet) follows the default route.
@@ -7652,6 +9060,10 @@ ip route 0.0.0.0 0.0.0.0 200.3.0.2
 | `ip route 0.0.0.0 0.0.0.0 200.3.0.2` | **Default route**: everything unknown (the internet) goes to `200.3.0.2`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-EDGE step 3.5](images/devices/TLV-R-EDGE/g05-default.png)
 
 **3.6 BGP towards the ISP**
 
@@ -7685,6 +9097,10 @@ router bgp 100
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![TLV-R-EDGE step 3.6](images/devices/TLV-R-EDGE/g06-bgp.png)
+
 **4. Save:**
 
 ```
@@ -7694,12 +9110,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![TLV-R-EDGE saved](images/devices/TLV-R-EDGE/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show ip interface brief` | Serial0/0/0, 0/0/1 and 0/1/0 `up up` |
 | `show ip route` | the branch VLANs learned from MAIN/BKP (`O` or `D` routes) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![TLV-R-EDGE check](images/devices/TLV-R-EDGE/c01-show_ip_interface_brief.png)
+
+![TLV-R-EDGE check](images/devices/TLV-R-EDGE/c02-show_ip_route.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -7715,12 +9141,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-R-EDGE` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new YOK-R-EDGE shows (boot messages; scroll down to the yes/no question)*:
+
+![YOK-R-EDGE first boot](images/devices/YOK-R-EDGE/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![YOK-R-EDGE prompt](images/devices/YOK-R-EDGE/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-R-EDGE configuration mode](images/devices/YOK-R-EDGE/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -7758,6 +9194,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-EDGE step 3.1](images/devices/YOK-R-EDGE/g01-basic.png)
+
 **3.2 SSH (encrypted remote management)**
 
 *Why:* SSH = encrypted remote login (Telnet sends passwords in clear text). SSH needs a domain name, a user and RSA keys.
@@ -7787,6 +9227,12 @@ line vty 0 4
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![YOK-R-EDGE step 3.2](images/devices/YOK-R-EDGE/g02-ssh.png)
 
 **3.3 WAN ports (serial links)**
 
@@ -7838,6 +9284,10 @@ interface s0/1/0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-EDGE step 3.3](images/devices/YOK-R-EDGE/g03-wan.png)
+
 **3.4 EIGRP routing**
 
 *Why:* Yokneam uses EIGRP (Cisco's routing protocol) instead of OSPF, as written in your proposal.
@@ -7863,6 +9313,10 @@ router eigrp 20
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-EDGE step 3.4](images/devices/YOK-R-EDGE/g04-eigrp.png)
 
 **3.5 BGP towards the ISP**
 
@@ -7896,6 +9350,10 @@ router bgp 200
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-R-EDGE step 3.5](images/devices/YOK-R-EDGE/g05-bgp.png)
+
 **4. Save:**
 
 ```
@@ -7905,12 +9363,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![YOK-R-EDGE saved](images/devices/YOK-R-EDGE/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show ip interface brief` | Serial0/0/0, 0/0/1 and 0/1/0 `up up` |
 | `show ip route` | the branch VLANs learned from MAIN/BKP (`O` or `D` routes) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-R-EDGE check](images/devices/YOK-R-EDGE/c01-show_ip_interface_brief.png)
+
+![YOK-R-EDGE check](images/devices/YOK-R-EDGE/c02-show_ip_route.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -7926,12 +9394,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `MR-R-EDGE` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new MR-R-EDGE shows (boot messages; scroll down to the yes/no question)*:
+
+![MR-R-EDGE first boot](images/devices/MR-R-EDGE/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![MR-R-EDGE prompt](images/devices/MR-R-EDGE/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![MR-R-EDGE configuration mode](images/devices/MR-R-EDGE/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -7969,6 +9447,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-EDGE step 3.1](images/devices/MR-R-EDGE/g01-basic.png)
+
 **3.2 SSH (encrypted remote management)**
 
 *Why:* SSH = encrypted remote login (Telnet sends passwords in clear text). SSH needs a domain name, a user and RSA keys.
@@ -7998,6 +9480,12 @@ line vty 0 4
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![MR-R-EDGE step 3.2](images/devices/MR-R-EDGE/g02-ssh.png)
 
 **3.3 WAN ports (serial links)**
 
@@ -8049,6 +9537,10 @@ interface s0/1/0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-EDGE step 3.3](images/devices/MR-R-EDGE/g03-wan.png)
+
 **3.4 OSPF routing**
 
 *Why:* OSPF lets the routers tell each other which networks they know, so every router learns the way to every network automatically.
@@ -8077,6 +9569,10 @@ router ospf 1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-EDGE step 3.4](images/devices/MR-R-EDGE/g04-ospf.png)
+
 **3.5 Default route (the way to the internet)**
 
 *Why:* Every packet to an unknown destination (= the internet) follows the default route.
@@ -8092,6 +9588,10 @@ ip route 0.0.0.0 0.0.0.0 200.7.0.2
 | `ip route 0.0.0.0 0.0.0.0 200.7.0.2` | **Default route**: everything unknown (the internet) goes to `200.7.0.2`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-EDGE step 3.5](images/devices/MR-R-EDGE/g05-default.png)
 
 **3.6 BGP towards the ISP**
 
@@ -8125,6 +9625,10 @@ router bgp 300
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![MR-R-EDGE step 3.6](images/devices/MR-R-EDGE/g06-bgp.png)
+
 **4. Save:**
 
 ```
@@ -8134,12 +9638,22 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![MR-R-EDGE saved](images/devices/MR-R-EDGE/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show ip interface brief` | Serial0/0/0, 0/0/1 and 0/1/0 `up up` |
 | `show ip route` | the branch VLANs learned from MAIN/BKP (`O` or `D` routes) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![MR-R-EDGE check](images/devices/MR-R-EDGE/c01-show_ip_interface_brief.png)
+
+![MR-R-EDGE check](images/devices/MR-R-EDGE/c02-show_ip_route.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -8157,12 +9671,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `ISP` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Router>`.
 
+*What the CLI of a brand-new ISP shows (boot messages; scroll down to the yes/no question)*:
+
+![ISP first boot](images/devices/ISP/00-boot.png)
+
+*After you answer `no` and press `Enter`:*
+
+![ISP prompt](images/devices/ISP/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![ISP configuration mode](images/devices/ISP/02-config-mode.png)
 
 The prompt is now `Router(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -8200,6 +9724,10 @@ line console 0
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![ISP step 3.1](images/devices/ISP/g01-basic.png)
+
 **3.2 SSH (encrypted remote management)**
 
 *Why:* SSH = encrypted remote login (Telnet sends passwords in clear text). SSH needs a domain name, a user and RSA keys.
@@ -8229,6 +9757,12 @@ line vty 0 4
 | ` exit` | Go back one level (for example from `(config-if)#` to `(config)#`). |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `% You already have RSA keys…` in the picture appears only because this device had keys before. On a new device you see only `Generating 1024 bit RSA keys … [OK]`.)*
+
+![ISP step 3.2](images/devices/ISP/g02-ssh.png)
 
 **3.3 WAN ports (serial links)**
 
@@ -8300,6 +9834,10 @@ interface gi0/1
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![ISP step 3.3](images/devices/ISP/g03-wan.png)
+
 **3.4 BGP with the three branches**
 
 *Why:* BGP is the routing protocol of the internet: it connects different organizations (autonomous systems). The EDGE router advertises **only its own branch networks** to the ISP and learns the other branches from it.
@@ -8324,6 +9862,10 @@ router bgp 400
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![ISP step 3.4](images/devices/ISP/g04-bgp.png)
+
 **4. Save:**
 
 ```
@@ -8333,11 +9875,19 @@ write memory
 
 You must see `[OK]`. **Later, when you come back to this device:** it asks `Password:` → `spacexCON1` (console); then `enable` → `spacexEN1`.
 
+![ISP saved](images/devices/ISP/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show ip bgp summary` | 3 neighbors, each with a **number** in the last column (not `Idle`/`Active`) |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![ISP check](images/devices/ISP/c01-show_ip_bgp_summary.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -8356,12 +9906,22 @@ Then `Ctrl + S`.
 
 **1. Open it:** click `YOK-ASA` → **CLI** tab → click in the black area. You see `ciscoasa>`. Type `enable` → at `Password:` just press **Enter** (no password yet).
 
+*What the CLI of a brand-new ASA shows: boot messages and then directly the prompt `ciscoasa>` (there is **no** yes/no setup question on the ASA)*:
+
+![YOK-ASA first boot](images/devices/YOK-ASA/00-boot.png)
+
+*After `enable` (the password is empty: just press `Enter`) the prompt is `ciscoasa#`:*
+
+![YOK-ASA prompt](images/devices/YOK-ASA/01-prompt.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![YOK-ASA configuration mode](images/devices/YOK-ASA/02-config-mode.png)
 
 The prompt is now `ciscoasa(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -8382,6 +9942,10 @@ enable password spacexEN1
 | `enable password spacexEN1` | Password for `enable` on the ASA. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-ASA step 3.1](images/devices/YOK-ASA/g01-basic.png)
 
 **3.2 ASA interfaces and security zones**
 
@@ -8421,6 +9985,10 @@ interface g1/2
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-ASA step 3.2](images/devices/YOK-ASA/g02-asa-if.png)
+
 **3.3 ASA routes**
 
 *Why:* The ASA must know where the internet is and where the Yokneam networks are.
@@ -8438,6 +10006,10 @@ route inside 192.168.8.0 255.255.248.0 10.10.10.2
 | `route inside 192.168.8.0 255.255.248.0 10.10.10.2` | The Yokneam VLANs (192.168.8.0/21 = 192.168.8.x–192.168.15.x) are behind YOK-R-MAIN `10.10.10.2`. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-ASA step 3.3](images/devices/YOK-ASA/g03-asa-route.png)
 
 **3.4 ASA NAT (PAT + static NAT)**
 
@@ -8465,6 +10037,10 @@ object network YOK-WEB
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-ASA step 3.4](images/devices/YOK-ASA/g04-asa-nat.png)
+
 **3.5 ASA firewall rule (outside → inside)**
 
 *Why:* By default nothing may enter from outside. We allow only web traffic to the server, and the answers to pings.
@@ -8484,6 +10060,10 @@ access-group OUTSIDE-IN in interface outside
 | `access-group OUTSIDE-IN in interface outside` | Apply the ACL `OUTSIDE-IN` to traffic entering the **outside** interface. |
 
 </details>
+
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+![YOK-ASA step 3.5](images/devices/YOK-ASA/g05-asa-acl.png)
 
 **3.6 ASA inspection (let answers come back)**
 
@@ -8515,6 +10095,12 @@ service-policy global_policy global
 
 </details>
 
+*This is how your screen looks after you paste it (check: no `% Invalid input` lines):*
+
+*(The line `WARNING: Policy map global_policy is already configured as a service policy` is normal: the ASA already had this policy. Nothing to fix.)*
+
+![YOK-ASA step 3.6](images/devices/YOK-ASA/g06-asa-insp.png)
+
 **4. Save:**
 
 ```
@@ -8524,12 +10110,22 @@ write memory
 
 You must see `[OK]`. **Later:** `enable` → `Password:` → `spacexEN1`.
 
+![YOK-ASA saved](images/devices/YOK-ASA/s-save.png)
+
 **5. ✅ Check** (type in `#` mode):
 
 | Type | You should see |
 |---|---|
 | `show interface ip brief` | GigabitEthernet1/1 200.0.0.2 up, GigabitEthernet1/2 10.10.10.1 up |
 | `show nat` | two rules: `dynamic YOK-LAN interface` and `static YOK-WEB 200.0.0.10` |
+
+<details><summary>📷 Screenshots of these checks (from the tested build)</summary>
+
+![YOK-ASA check](images/devices/YOK-ASA/c01-show_interface_ip_brief.png)
+
+![YOK-ASA check](images/devices/YOK-ASA/c02-show_nat.png)
+
+</details>
 
 Then `Ctrl + S`.
 
@@ -8567,7 +10163,9 @@ If something is missing, go to [Troubleshooting](#11-troubleshooting).
 
 *Why static?* Servers must always have the same address, because everybody looks for them there (the routers' `ip helper-address`, `radius-server`, `ntp server`…).
 
-![Static IP](images/23-server-ip-config-static.png)
+*Static IP on `TLV-SRV`, as it must look when you are done:*
+
+![TLV-SRV Static IP](images/servers/TLV-SRV/ip.png)
 
 Close the IP Configuration (`X` at its top-right). Now click the **Services** tab.
 
@@ -8583,7 +10181,9 @@ Close the IP Configuration (`X` at its top-right). Now click the **Services** ta
 
 *Why:* one pool per department VLAN. The server picks the pool whose gateway is in the network the request came from (the router tells it). Leave the default `serverPool` as it is.
 
-![DHCP](images/25-services-dhcp.png)
+*DHCP on `TLV-SRV`, as it must look when you are done:*
+
+![TLV-SRV DHCP](images/servers/TLV-SRV/dhcp.png)
 
 **c) DNS**: click `DNS` → **On**. For each row: type **Name**, **Address** (Type stays `A Record`) → **Add**:
 
@@ -8596,11 +10196,15 @@ Close the IP Configuration (`X` at its top-right). Now click the **Services** ta
 | `mail.spacex.com` | `192.168.160.1` |
 | `www.starlink.com` | `8.8.8.8` |
 
-![DNS](images/26-services-dns.png)
+*DNS on `TLV-SRV`, as it must look when you are done:*
+
+![TLV-SRV DNS](images/servers/TLV-SRV/dns.png)
 
 **d) SYSLOG**: click `SYSLOG` → **On**. *Why:* the routers send their messages here (`logging host`).
 
-![Syslog](images/27-services-syslog.png)
+*Syslog on `TLV-SRV`, as it must look when you are done:*
+
+![TLV-SRV Syslog](images/servers/TLV-SRV/syslog.png)
 
 **e) AAA**: click `AAA` → Service **On**. Under *Network Configuration* fill **Client Name**, **Client IP**, **Secret**, ServerType `Radius` → **Add**, for both rows:
 
@@ -8613,17 +10217,27 @@ Under *User Setup*: Username `netadmin`, Password `spacexAAA1` → **Add**.
 
 *Why these IPs?* A router talks to the server from its interface **in the SERVERS VLAN**: MAIN = `.252`, BKP = `.253`. The Secret must be the same as `radius-server host … key spacexRAD` on the routers.
 
-![AAA](images/28-services-aaa.png)
+*AAA on `TLV-SRV`, as it must look when you are done:*
+
+![TLV-SRV AAA](images/servers/TLV-SRV/aaa.png)
 
 **f) NTP**: click `NTP` → **On** → under Authentication click **Enable** → Key `1`, Password `spacexNTP`. *Why:* same key as `ntp authentication-key 1 md5 spacexNTP` on the routers.
 
-![NTP](images/29-services-ntp.png)
+*NTP on `TLV-SRV`, as it must look when you are done:*
+
+![TLV-SRV NTP](images/servers/TLV-SRV/ntp.png)
 
 **g) EMAIL**: click `EMAIL` → Domain Name `spacex.com` → **Set**. Then User `tlv1`, Password `spacexMAIL1` → **+**; User `tlv2`, Password `spacexMAIL1` → **+**.
 
-![Email](images/31-services-email.png)
+*Email on `TLV-SRV`, as it must look when you are done:*
+
+![TLV-SRV Email](images/servers/TLV-SRV/email.png)
 
 **h) HTTP**: click `HTTP`: it is already **On**. Nothing to do (this is the branch web site).
+
+*HTTP on `TLV-SRV`, as it must look when you are done:*
+
+![TLV-SRV HTTP](images/servers/TLV-SRV/http.png)
 
 Close the window. `Ctrl + S`.
 
@@ -8640,6 +10254,10 @@ Close the window. `Ctrl + S`.
 
 *Why static?* Servers must always have the same address, because everybody looks for them there (the routers' `ip helper-address`, `radius-server`, `ntp server`…).
 
+*Static IP on `YOK-SRV`, as it must look when you are done:*
+
+![YOK-SRV Static IP](images/servers/YOK-SRV/ip.png)
+
 Close the IP Configuration (`X` at its top-right). Now click the **Services** tab.
 
 **b) DHCP**: on the left click `DHCP` → click **On**. Then, **for each row of this table**: click in each field, delete what's there, type the value → click **Add**:
@@ -8652,6 +10270,10 @@ Close the IP Configuration (`X` at its top-right). Now click the **Services** ta
 
 *Why:* one pool per department VLAN. The server picks the pool whose gateway is in the network the request came from (the router tells it). Leave the default `serverPool` as it is.
 
+*DHCP on `YOK-SRV`, as it must look when you are done:*
+
+![YOK-SRV DHCP](images/servers/YOK-SRV/dhcp.png)
+
 **c) DNS**: click `DNS` → **On**. For each row: type **Name**, **Address** (Type stays `A Record`) → **Add**:
 
 | Name | Address |
@@ -8663,7 +10285,15 @@ Close the IP Configuration (`X` at its top-right). Now click the **Services** ta
 | `mail.spacex.com` | `192.168.160.1` |
 | `www.starlink.com` | `8.8.8.8` |
 
+*DNS on `YOK-SRV`, as it must look when you are done:*
+
+![YOK-SRV DNS](images/servers/YOK-SRV/dns.png)
+
 **d) SYSLOG**: click `SYSLOG` → **On**. *Why:* the routers send their messages here (`logging host`).
+
+*Syslog on `YOK-SRV`, as it must look when you are done:*
+
+![YOK-SRV Syslog](images/servers/YOK-SRV/syslog.png)
 
 **e) AAA**: click `AAA` → Service **On**. Under *Network Configuration* fill **Client Name**, **Client IP**, **Secret**, ServerType `Radius` → **Add**, for both rows:
 
@@ -8676,11 +10306,27 @@ Under *User Setup*: Username `netadmin`, Password `spacexAAA1` → **Add**.
 
 *Why these IPs?* A router talks to the server from its interface **in the SERVERS VLAN**: MAIN = `.252`, BKP = `.253`. The Secret must be the same as `radius-server host … key spacexRAD` on the routers.
 
+*AAA on `YOK-SRV`, as it must look when you are done:*
+
+![YOK-SRV AAA](images/servers/YOK-SRV/aaa.png)
+
 **f) NTP**: click `NTP` → **On** → under Authentication click **Enable** → Key `1`, Password `spacexNTP`. *Why:* same key as `ntp authentication-key 1 md5 spacexNTP` on the routers.
+
+*NTP on `YOK-SRV`, as it must look when you are done:*
+
+![YOK-SRV NTP](images/servers/YOK-SRV/ntp.png)
 
 **g) EMAIL**: click `EMAIL` → Domain Name `spacex.com` → **Set**. Then User `yok1`, Password `spacexMAIL1` → **+**; User `yok2`, Password `spacexMAIL1` → **+**.
 
+*Email on `YOK-SRV`, as it must look when you are done:*
+
+![YOK-SRV Email](images/servers/YOK-SRV/email.png)
+
 **h) HTTP**: click `HTTP`: it is already **On**. Nothing to do (this is the branch web site).
+
+*HTTP on `YOK-SRV`, as it must look when you are done:*
+
+![YOK-SRV HTTP](images/servers/YOK-SRV/http.png)
 
 Close the window. `Ctrl + S`.
 
@@ -8697,6 +10343,10 @@ Close the window. `Ctrl + S`.
 
 *Why static?* Servers must always have the same address, because everybody looks for them there (the routers' `ip helper-address`, `radius-server`, `ntp server`…).
 
+*Static IP on `MR-SRV`, as it must look when you are done:*
+
+![MR-SRV Static IP](images/servers/MR-SRV/ip.png)
+
 Close the IP Configuration (`X` at its top-right). Now click the **Services** tab.
 
 **b) DHCP**: on the left click `DHCP` → click **On**. Then, **for each row of this table**: click in each field, delete what's there, type the value → click **Add**:
@@ -8709,6 +10359,10 @@ Close the IP Configuration (`X` at its top-right). Now click the **Services** ta
 
 *Why:* one pool per department VLAN. The server picks the pool whose gateway is in the network the request came from (the router tells it). Leave the default `serverPool` as it is.
 
+*DHCP on `MR-SRV`, as it must look when you are done:*
+
+![MR-SRV DHCP](images/servers/MR-SRV/dhcp.png)
+
 **c) DNS**: click `DNS` → **On**. For each row: type **Name**, **Address** (Type stays `A Record`) → **Add**:
 
 | Name | Address |
@@ -8720,7 +10374,15 @@ Close the IP Configuration (`X` at its top-right). Now click the **Services** ta
 | `mail.spacex.com` | `192.168.160.1` |
 | `www.starlink.com` | `8.8.8.8` |
 
+*DNS on `MR-SRV`, as it must look when you are done:*
+
+![MR-SRV DNS](images/servers/MR-SRV/dns.png)
+
 **d) SYSLOG**: click `SYSLOG` → **On**. *Why:* the routers send their messages here (`logging host`).
+
+*Syslog on `MR-SRV`, as it must look when you are done:*
+
+![MR-SRV Syslog](images/servers/MR-SRV/syslog.png)
 
 **e) AAA**: click `AAA` → Service **On**. Under *Network Configuration* fill **Client Name**, **Client IP**, **Secret**, ServerType `Radius` → **Add**, for both rows:
 
@@ -8733,11 +10395,27 @@ Under *User Setup*: Username `netadmin`, Password `spacexAAA1` → **Add**.
 
 *Why these IPs?* A router talks to the server from its interface **in the SERVERS VLAN**: MAIN = `.252`, BKP = `.253`. The Secret must be the same as `radius-server host … key spacexRAD` on the routers.
 
+*AAA on `MR-SRV`, as it must look when you are done:*
+
+![MR-SRV AAA](images/servers/MR-SRV/aaa.png)
+
 **f) NTP**: click `NTP` → **On** → under Authentication click **Enable** → Key `1`, Password `spacexNTP`. *Why:* same key as `ntp authentication-key 1 md5 spacexNTP` on the routers.
+
+*NTP on `MR-SRV`, as it must look when you are done:*
+
+![MR-SRV NTP](images/servers/MR-SRV/ntp.png)
 
 **g) EMAIL**: click `EMAIL` → Domain Name `spacex.com` → **Set**. Then User `mr1`, Password `spacexMAIL1` → **+**; User `mr2`, Password `spacexMAIL1` → **+**.
 
+*Email on `MR-SRV`, as it must look when you are done:*
+
+![MR-SRV Email](images/servers/MR-SRV/email.png)
+
 **h) HTTP**: click `HTTP`: it is already **On**. Nothing to do (this is the branch web site).
+
+*HTTP on `MR-SRV`, as it must look when you are done:*
+
+![MR-SRV HTTP](images/servers/MR-SRV/http.png)
 
 Close the window. `Ctrl + S`.
 
@@ -8754,9 +10432,21 @@ Close the window. `Ctrl + S`.
 
 *Why static?* Servers must always have the same address, because everybody looks for them there (the routers' `ip helper-address`, `radius-server`, `ntp server`…).
 
+*Static IP on `INTERNET-SRV`, as it must look when you are done:*
+
+![INTERNET-SRV Static IP](images/servers/INTERNET-SRV/ip.png)
+
 Close the IP Configuration (`X` at its top-right). Now click the **Services** tab.
 
 **b) DNS**: `DNS` → **On** → Name `www.starlink.com`, Address `8.8.8.8` → **Add**. **HTTP** is already On. *Why:* this server plays "the internet".
+
+*DNS on `INTERNET-SRV`, as it must look when you are done:*
+
+![INTERNET-SRV DNS](images/servers/INTERNET-SRV/dns.png)
+
+*HTTP on `INTERNET-SRV`, as it must look when you are done:*
+
+![INTERNET-SRV HTTP](images/servers/INTERNET-SRV/http.png)
 
 Close the window. `Ctrl + S`.
 
@@ -8800,6 +10490,118 @@ For **each PC**: click it → **Desktop** tab → **IP Configuration** → click
 | `MR-PC8` | 200 SATELLITE-CTRL | `192.168.200.x` (x between 11 and 110), gateway `192.168.200.254`, DNS `192.168.210.1` |
 | `MR-PC9` | 200 SATELLITE-CTRL | `192.168.200.x` (x between 11 and 110), gateway `192.168.200.254`, DNS `192.168.210.1` |
 
+<details><summary>📷 Screenshot of every PC after DHCP (from the tested build)</summary>
+
+**MR-PC1**
+
+![MR-PC1](images/pcs/MR-PC1.png)
+
+**MR-PC2**
+
+![MR-PC2](images/pcs/MR-PC2.png)
+
+**MR-PC3**
+
+![MR-PC3](images/pcs/MR-PC3.png)
+
+**MR-PC4**
+
+![MR-PC4](images/pcs/MR-PC4.png)
+
+**MR-PC5**
+
+![MR-PC5](images/pcs/MR-PC5.png)
+
+**MR-PC6**
+
+![MR-PC6](images/pcs/MR-PC6.png)
+
+**MR-PC7**
+
+![MR-PC7](images/pcs/MR-PC7.png)
+
+**MR-PC8**
+
+![MR-PC8](images/pcs/MR-PC8.png)
+
+**MR-PC9**
+
+![MR-PC9](images/pcs/MR-PC9.png)
+
+**TLV-PC1**
+
+![TLV-PC1](images/pcs/TLV-PC1.png)
+
+**TLV-PC2**
+
+![TLV-PC2](images/pcs/TLV-PC2.png)
+
+**TLV-PC3**
+
+![TLV-PC3](images/pcs/TLV-PC3.png)
+
+**TLV-PC4**
+
+![TLV-PC4](images/pcs/TLV-PC4.png)
+
+**TLV-PC5**
+
+![TLV-PC5](images/pcs/TLV-PC5.png)
+
+**TLV-PC6**
+
+![TLV-PC6](images/pcs/TLV-PC6.png)
+
+**TLV-PC7**
+
+![TLV-PC7](images/pcs/TLV-PC7.png)
+
+**TLV-PC8**
+
+![TLV-PC8](images/pcs/TLV-PC8.png)
+
+**TLV-PC9**
+
+![TLV-PC9](images/pcs/TLV-PC9.png)
+
+**YOK-PC1**
+
+![YOK-PC1](images/pcs/YOK-PC1.png)
+
+**YOK-PC2**
+
+![YOK-PC2](images/pcs/YOK-PC2.png)
+
+**YOK-PC3**
+
+![YOK-PC3](images/pcs/YOK-PC3.png)
+
+**YOK-PC4**
+
+![YOK-PC4](images/pcs/YOK-PC4.png)
+
+**YOK-PC5**
+
+![YOK-PC5](images/pcs/YOK-PC5.png)
+
+**YOK-PC6**
+
+![YOK-PC6](images/pcs/YOK-PC6.png)
+
+**YOK-PC7**
+
+![YOK-PC7](images/pcs/YOK-PC7.png)
+
+**YOK-PC8**
+
+![YOK-PC8](images/pcs/YOK-PC8.png)
+
+**YOK-PC9**
+
+![YOK-PC9](images/pcs/YOK-PC9.png)
+
+</details>
+
 > If you get `169.254.x.x` (*"DHCP failed. APIPA is being used"*), see [Troubleshooting](#11-troubleshooting). Click **Static** and then **DHCP** again to retry.
 
 🎉 **The network is built.** `Ctrl + S`.
@@ -8831,6 +10633,15 @@ Open a PC → **Desktop** → **Command Prompt** and type the command. (The firs
 
 > In test 9–11 use the IP of a real PC in the management VLAN (`ipconfig` on TLV-PC1 shows it).
 
+> **Test 12 says `Request Timeout`?** That is not a mistake in your configuration. The web page crosses about 15 devices (ISP → ASA → YOK-R-MAIN → 2 switches → server and back, several times), and in **Realtime** this big network is slower than the browser's timeout. Do it like this:
+> 1. Click **Simulation** (bottom right, next to Realtime).
+> 2. In the browser click **Go** again.
+> 3. In the Simulation Panel click **Play** ▶ and wait 20–40 seconds.
+> 4. Open the browser again: the Yokneam page is there. You can even watch the envelopes go ISP → ASA → YOK-R-MAIN → YOK-SRV and back. Great to show the examiner!
+> 5. Click **Realtime** to go back to normal.
+>
+> Proof that it is NAT: on `YOK-ASA` type `show xlate` → `NAT from inside:192.168.13.1/32 to outside:200.0.0.10/32`, and `show access-list` → the `eq www` line has `hitcnt` above 0.
+
 ![Static NAT test](images/35-internet-browse-static-nat.png)
 
 ### I2. SSH + RADIUS test
@@ -8847,7 +10658,8 @@ TLV-R-MAIN# show standby brief
 
 ![SSH](images/34-pc-ssh-radius.png)
 
-From **TLV-PC7** (Customer Service) the same command gives `% Connection refused by remote host` because of `access-class 10`. ✔
+From **TLV-PC4** (Sales) the same command gives `% Connection refused by remote host` ✔: that is `access-class 10`, SSH is accepted only from the Management VLAN.
+From **TLV-PC7** (Customer Service) it gives `% Connection timed out; remote host not responding` ✔: here the Customer Service ACL drops the packets even before they reach the router.
 
 ### I3. Show commands to prove each feature
 
@@ -8870,6 +10682,82 @@ From **TLV-PC7** (Customer Service) the same command gives `% Connection refused
 **HSRP failover demo:** on `TLV-R-MAIN` type `configure terminal` → `interface g0/0` → `shutdown`.
 On `TLV-R-BKP` `show standby brief` now says **Active**, and TLV-PC1 can still ping `192.168.160.1`.
 Then `no shutdown` on MAIN, and MAIN becomes Active again (preempt).
+
+### 📷 Every test in the tested build
+
+These screenshots were taken on the network built **only with the commands of this guide**. Your screens should look the same (the PC addresses can differ by a few numbers, because DHCP gives the next free address).
+
+**Test 1: TLV-PC4 `ping 192.168.160.1` → replies**
+
+![Test 1: TLV-PC4 `ping 192.168.160.1` → replies](images/tests/t01-TLV-PC4.png)
+
+**Test 2: TLV-PC1 `ping 192.168.13.1` → replies (Tel Aviv → Yokneam)**
+
+![Test 2: TLV-PC1 `ping 192.168.13.1` → replies (Tel Aviv → Yokneam)](images/tests/t02-TLV-PC1.png)
+
+**Test 3: TLV-PC2 `ping 192.168.210.1` → replies (Tel Aviv → Mitzpe Ramon)**
+
+![Test 3: TLV-PC2 `ping 192.168.210.1` → replies (Tel Aviv → Mitzpe Ramon)](images/tests/t03-TLV-PC2.png)
+
+**Test 4: MR-PC1 `ping 192.168.13.1` → replies**
+
+![Test 4: MR-PC1 `ping 192.168.13.1` → replies](images/tests/t04-MR-PC1.png)
+
+**Test 5: TLV-PC5 `ping 8.8.8.8` → replies (internet)**
+
+![Test 5: TLV-PC5 `ping 8.8.8.8` → replies (internet)](images/tests/t05-TLV-PC5.png)
+
+**Test 6: MR-PC4 `ping 8.8.8.8` → replies (PAT)**
+
+![Test 6: MR-PC4 `ping 8.8.8.8` → replies (PAT)](images/tests/t06-MR-PC4.png)
+
+**Test 6, on MR-R-MAIN: `show ip nat translations` → the PC's address is translated**
+
+![Test 6, on MR-R-MAIN: `show ip nat translations` → the PC's address is translated](images/tests/t06b-MR-R-MAIN.png)
+
+**Test 7: YOK-PC1 `ping 8.8.8.8` → replies (through the ASA)**
+
+![Test 7: YOK-PC1 `ping 8.8.8.8` → replies (through the ASA)](images/tests/t07-YOK-PC1.png)
+
+**Test 7, on YOK-ASA: `show nat` → `translate_hits` grew**
+
+![Test 7, on YOK-ASA: `show nat` → `translate_hits` grew](images/tests/t07b-YOK-ASA.png)
+
+**Test 8: TLV-PC8 `ping www.starlink.com` → replies from 8.8.8.8 (DNS)**
+
+![Test 8: TLV-PC8 `ping www.starlink.com` → replies from 8.8.8.8 (DNS)](images/tests/t08-TLV-PC8.png)
+
+**Test 9: TLV-PC7 `ping 192.168.100.11` → Destination host unreachable (ACL)**
+
+![Test 9: TLV-PC7 `ping 192.168.100.11` → Destination host unreachable (ACL)](images/tests/t09-TLV-PC7.png)
+
+**Test 10: YOK-PC7 `ping 192.168.10.11` → unreachable (ACL)**
+
+![Test 10: YOK-PC7 `ping 192.168.10.11` → unreachable (ACL)](images/tests/t10-YOK-PC7.png)
+
+**Test 11: MR-PC7 `ping 192.168.180.11` → unreachable (ACL)**
+
+![Test 11: MR-PC7 `ping 192.168.180.11` → unreachable (ACL)](images/tests/t11-MR-PC7.png)
+
+**Test 12: INTERNET-SRV → Web Browser → `http://200.0.0.10` → the Yokneam web page (static NAT), loaded in Simulation mode with Play**
+
+![Test 12: INTERNET-SRV → Web Browser → `http://200.0.0.10` → the Yokneam web page (static NAT), loaded in Simulation mode with Play](images/tests/t12-INTERNET-SRV.png)
+
+**Test 12: the Simulation Panel while the page loads**
+
+![Test 12: the Simulation Panel while the page loads](images/tests/t12b-simulation-panel.png)
+
+**SSH test: TLV-PC1 `ssh -l netadmin 192.168.100.254` → logged in by RADIUS → `show standby brief`**
+
+![SSH test: TLV-PC1 `ssh -l netadmin 192.168.100.254` → logged in by RADIUS → `show standby brief`](images/tests/t13-TLV-PC1.png)
+
+**SSH test: TLV-PC7 → `Connection timed out` (Customer Service ACL)**
+
+![SSH test: TLV-PC7 → `Connection timed out` (Customer Service ACL)](images/tests/t14-TLV-PC7.png)
+
+**SSH test: TLV-PC4 → `Connection refused by remote host` (access-class 10)**
+
+![SSH test: TLV-PC4 → `Connection refused by remote host` (access-class 10)](images/tests/t15-TLV-PC4.png)
 
 ---
 
@@ -8988,7 +10876,7 @@ Telnet sends everything, **including passwords, in clear text**. SSH encrypts. S
 <details><summary><b>Q16. How did you make sure only the IT people can manage the routers?</b></summary>
 
 `access-list 10 permit 192.168.100.0 0.0.0.255` + `access-class 10 in` on `line vty 0 4`: SSH is accepted **only** from the MANAGEMENT VLAN. Plus `transport input ssh`.
-**Show:** SSH from TLV-PC1 works; from TLV-PC7 → `% Connection refused by remote host`.
+**Show:** SSH from TLV-PC1 works; from TLV-PC4 (Sales) → `% Connection refused by remote host` (that is `access-class 10`). From TLV-PC7 (Customer Service) → `% Connection timed out` (the Customer Service ACL drops it even earlier).
 </details>
 
 <details><summary><b>Q17. Standard ACL vs extended ACL? Where do you put each?</b></summary>
@@ -9092,6 +10980,34 @@ Do every demo on the **practice file**. Each one: what to do, what you will see,
 4. **Why:** BKP stopped hearing MAIN's hellos and took over the virtual address `.254`. The PCs didn't change anything.
 5. **Put it back:** on TLV-R-MAIN `no shutdown`. After a few seconds MAIN is Active again (because of `preempt`). On the PC press `Ctrl + C` to stop the ping.
 
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**1. TLV-PC1 runs ping -t 192.168.160.1**
+
+![1. TLV-PC1 runs ping -t 192.168.160.1](images/demos/d1-1-ping-running.png)
+
+**2. TLV-R-MAIN: interface g0/0 shutdown**
+
+![2. TLV-R-MAIN: interface g0/0 shutdown](images/demos/d1-2-main-shutdown.png)
+
+**3. The PC loses a few pings, then the replies come back (BKP took over)**
+
+![3. The PC loses a few pings, then the replies come back (BKP took over)](images/demos/d1-3-pc-timeouts-then-replies.png)
+
+**4. TLV-R-BKP: show standby brief → Active**
+
+![4. TLV-R-BKP: show standby brief → Active](images/demos/d1-4-bkp-active.png)
+
+**5. TLV-R-MAIN: no shutdown → it takes Active back (preempt)**
+
+![5. TLV-R-MAIN: no shutdown → it takes Active back (preempt)](images/demos/d1-5-main-back.png)
+
+**6. Ctrl+C on the PC: only 4 of 112 pings were lost**
+
+![6. Ctrl+C on the PC: only 4 of 112 pings were lost](images/demos/d1-6-ping-stopped.png)
+
+</details>
+
 #### Demo 2: an uplink cable is cut (STP)
 
 1. On `TLV-SW-SALES`: `show spanning-tree vlan 120` → write down which uplink is `Root FWD` and which is `Altn BLK`.
@@ -9100,6 +11016,30 @@ Do every demo on the **practice file**. Each one: what to do, what you will see,
 4. **You see:** at most one or two lost pings. On TLV-SW-SALES `show spanning-tree vlan 120` → the uplink that was `BLK` is now **`Root FWD`**.
 5. **Why:** Rapid STP opened the backup path because the main path disappeared.
 6. **Put it back:** on DIST1 `no shutdown`.
+
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**1. TLV-SW-SALES before: Gi0/2 is Altn BLK**
+
+![1. TLV-SW-SALES before: Gi0/2 is Altn BLK](images/demos/d2-1-sales-stp-before.png)
+
+**2. TLV-SW-DIST1: the link to Sales is shut down**
+
+![2. TLV-SW-DIST1: the link to Sales is shut down](images/demos/d2-2-dist1-shutdown.png)
+
+**3. TLV-SW-SALES after: Gi0/2 is now Root FWD**
+
+![3. TLV-SW-SALES after: Gi0/2 is now Root FWD](images/demos/d2-3-sales-stp-after.png)
+
+**4. TLV-PC4 still pings (0% loss)**
+
+![4. TLV-PC4 still pings (0% loss)](images/demos/d2-4-pc4-ping.png)
+
+**5. TLV-SW-DIST1: no shutdown**
+
+![5. TLV-SW-DIST1: no shutdown](images/demos/d2-5-dist1-restored.png)
+
+</details>
 
 #### Demo 3: a foreign laptop is plugged in (port security)
 
@@ -9122,6 +11062,38 @@ Do every demo on the **practice file**. Each one: what to do, what you will see,
    ```
    An err-disabled port **only comes back with `shutdown` + `no shutdown`**.
 
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**1. TLV-PC1 → Config → FastEthernet0: the real MAC address**
+
+![1. TLV-PC1 → Config → FastEthernet0: the real MAC address](images/demos/d3-1-pc1-mac.png)
+
+**2. TLV-SW-MGMT: maximum 1 → Port Status Secure-up, the PC's MAC is learned**
+
+![2. TLV-SW-MGMT: maximum 1 → Port Status Secure-up, the PC's MAC is learned](images/demos/d3-2-max1.png)
+
+**3. TLV-PC1: MAC changed to 0000.1111.2222 (a "different computer")**
+
+![3. TLV-PC1: MAC changed to 0000.1111.2222 (a "different computer")](images/demos/d3-3-pc1-new-mac.png)
+
+**4. The ping fails**
+
+![4. The ping fails](images/demos/d3-4-pc1-ping-fails.png)
+
+**5. The switch: PSECURE_VIOLATION, the port is err-disabled → Secure-shutdown, Violation Count 1**
+
+![5. The switch: PSECURE_VIOLATION, the port is err-disabled → Secure-shutdown, Violation Count 1](images/demos/d3-5-secure-shutdown.png)
+
+**6. Put it back: MAC restored, maximum 2, shutdown + no shutdown → Secure-up**
+
+![6. Put it back: MAC restored, maximum 2, shutdown + no shutdown → Secure-up](images/demos/d3-7-restored.png)
+
+**7. TLV-PC1 pings again**
+
+![7. TLV-PC1 pings again](images/demos/d3-8-pc1-ping-works.png)
+
+</details>
+
 #### Demo 4: a fake DHCP server (DHCP snooping)
 
 1. Place a new **Server** next to TLV-SW-SALES, name it `ROGUE`. Cable: **Copper Straight-Through** `ROGUE FastEthernet0` → `TLV-SW-SALES FastEthernet0/4`.
@@ -9139,20 +11111,101 @@ Do every demo on the **practice file**. Each one: what to do, what you will see,
 6. **Why:** the rogue server's Offers arrive on an **untrusted** port, so the switch drops them.
 7. **Put it back:** delete `ROGUE` (select → `Delete`), and on the switch `interface fa0/4` → `shutdown`.
 
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**1. A Server placed under TLV-SW-SALES**
+
+![1. A Server placed under TLV-SW-SALES](images/demos/d4-1-rogue-placed.png)
+
+**2. Config → Display Name ROGUE**
+
+![2. Config → Display Name ROGUE](images/demos/d4-2-rename.png)
+
+**3. Cabled to TLV-SW-SALES Fa0/4**
+
+![3. Cabled to TLV-SW-SALES Fa0/4](images/demos/d4-3-rogue-cabled.png)
+
+**4. TLV-SW-SALES: Fa0/4 opened in VLAN 120**
+
+![4. TLV-SW-SALES: Fa0/4 opened in VLAN 120](images/demos/d4-4-sales-fa04.png)
+
+**5. ROGUE: static IP 192.168.120.200**
+
+![5. ROGUE: static IP 192.168.120.200](images/demos/d4-5-rogue-ip.png)
+
+**6. ROGUE → Services → DHCP On, gateway .200, start .150 → Save**
+
+![6. ROGUE → Services → DHCP On, gateway .200, start .150 → Save](images/demos/d4-6-rogue-dhcp-on.png)
+
+**7. TLV-PC4 renews: still the real server's address (gateway 192.168.120.254), never .150/.200**
+
+![7. TLV-PC4 renews: still the real server's address (gateway 192.168.120.254), never .150/.200](images/demos/d4-7-pc4-dhcp.png)
+
+**8. TLV-SW-SALES: show ip dhcp snooping → Fa0/4 is not trusted, only the uplinks Gi0/1–2 are**
+
+![8. TLV-SW-SALES: show ip dhcp snooping → Fa0/4 is not trusted, only the uplinks Gi0/1–2 are](images/demos/d4-8-snooping.png)
+
+</details>
+
 #### Demo 5: the RADIUS server is down (AAA fallback)
 
 1. `TLV-SRV` → Services → **AAA** → **Off**.
 2. `TLV-PC1` → Command Prompt → `ssh -l netadmin 192.168.100.254` → password `spacexAAA1` → **fails** (`netadmin` exists only on the server).
-3. Now `ssh -l admin 192.168.100.254` → password `spacexADM1` → **works**.
+3. Now `ssh -l admin 192.168.100.254` → password `spacexADM1` → **works**. Be patient: it takes 15–30 seconds, because the router first waits for the RADIUS server to answer, and only then tries its local users.
 4. **Why:** `aaa authentication login default group radius local`: if RADIUS doesn't answer, the router uses its **local** user. That's why we always keep a local admin.
 5. **Put it back:** AAA → **On**.
+
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**1. TLV-SRV → Services → AAA → Off**
+
+![1. TLV-SRV → Services → AAA → Off](images/demos/d5-1-aaa-off.png)
+
+**2. ssh -l netadmin → % Login invalid**
+
+![2. ssh -l netadmin → % Login invalid](images/demos/d5-2-netadmin-fails.png)
+
+**3. ssh -l admin → works (local user); show users**
+
+![3. ssh -l admin → works (local user); show users](images/demos/d5-3-local-admin-works.png)
+
+</details>
 
 #### Demo 6: a branch loses its internet line (BGP)
 
 1. On `TLV-R-EDGE`: `configure terminal` → `interface s0/1/0` → `shutdown`.
-2. **You see:** on `ISP`, `show ip bgp summary` → neighbor `200.3.0.1` is `Idle`/`Active` (down). From TLV-PC1: `ping 192.168.160.1` **works** (inside the branch), `ping 192.168.13.1` and `ping 8.8.8.8` **fail**.
+2. **You see:** on `ISP` the message `%BGP-5-ADJCHANGE: neighbor 200.3.0.1 Down Interface flap` (Packet Tracer may still list the neighbor in `show ip bgp summary` for a while: the message is the proof). From TLV-PC1: `ping 192.168.160.1` **works** (inside the branch), `ping 192.168.13.1` and `ping 8.8.8.8` **fail**.
 3. On TLV-R-MAIN `show ip route`: the `O E2` routes to the other branches are gone.
 4. **Put it back:** `no shutdown`. BGP needs up to a minute to come back; check with `show ip bgp summary`.
+5. **If the internet doesn't come back:** after the flap Packet Tracer sometimes forgets the default route on `TLV-R-MAIN` (`show ip route | include 0.0.0.0` shows nothing, and `ping 8.8.8.8` gives `Destination host unreachable`). Fix: on `TLV-R-MAIN` (and `TLV-R-BKP` if it has the same problem) type `clear ip ospf process` → `yes`, wait 30 seconds, and `O*E2 0.0.0.0/0` is back.
+
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**1. TLV-R-EDGE: interface s0/1/0 shutdown**
+
+![1. TLV-R-EDGE: interface s0/1/0 shutdown](images/demos/d6-1-edge-shutdown.png)
+
+**2. ISP: %BGP-5-ADJCHANGE neighbor 200.3.0.1 Down**
+
+![2. ISP: %BGP-5-ADJCHANGE neighbor 200.3.0.1 Down](images/demos/d6-2-isp-bgp-down.png)
+
+**3. TLV-PC1: its own branch works, other branches and the internet fail**
+
+![3. TLV-PC1: its own branch works, other branches and the internet fail](images/demos/d6-3-pc1-pings.png)
+
+**4. TLV-R-MAIN: the O E2 routes are gone**
+
+![4. TLV-R-MAIN: the O E2 routes are gone](images/demos/d6-4-main-routes-gone.png)
+
+**5. no shutdown → BGP neighbor Up again**
+
+![5. no shutdown → BGP neighbor Up again](images/demos/d6-5-isp-bgp-back.png)
+
+**6. If the default route is missing: clear ip ospf process on TLV-R-MAIN → O*E2 0.0.0.0/0 is back**
+
+![6. If the default route is missing: clear ip ospf process on TLV-R-MAIN → O*E2 0.0.0.0/0 is back](images/demos/d6-6-main-clear-ospf.png)
+
+</details>
 
 #### Demo 7: prove the ACL is working
 
@@ -9160,10 +11213,38 @@ Do every demo on the **practice file**. Each one: what to do, what you will see,
 2. From `TLV-PC7` (Customer Service): `ping 192.168.100.11` → `Destination host unreachable`.
 3. `show access-lists` again → the number of **matches grew**. That's the proof the ACL dropped the packets.
 
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**1. TLV-R-MAIN: show access-lists (before)**
+
+![1. TLV-R-MAIN: show access-lists (before)](images/demos/d7-1-acl-before.png)
+
+**2. TLV-PC7 → 192.168.100.11: blocked**
+
+![2. TLV-PC7 → 192.168.100.11: blocked](images/demos/d7-2-pc7-blocked.png)
+
+**3. show access-lists again: the deny line's matches grew**
+
+![3. show access-lists again: the deny line's matches grew](images/demos/d7-3-acl-after.png)
+
+</details>
+
 #### Demo 8: the internet visits the Yokneam web server (static NAT)
 
-1. `INTERNET-SRV` → Desktop → **Web Browser** → `http://200.0.0.10` → **Go** → the YOK-SRV web page.
+1. `INTERNET-SRV` → Desktop → **Web Browser** → `http://200.0.0.10` → **Go** → the YOK-SRV web page. (If it says `Request Timeout`, do it in **Simulation** mode with **Play**, as explained in Step G test 12.)
 2. On `YOK-ASA`: `show xlate` → `192.168.13.1` ↔ `200.0.0.10`. `show access-list` → the `eq www` line has hits.
+
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**YOK-ASA: show xlate (192.168.13.1 ↔ 200.0.0.10) and show access-list**
+
+![YOK-ASA: show xlate (192.168.13.1 ↔ 200.0.0.10) and show access-list](images/demos/d8-2-asa-xlate-acl.png)
+
+**INTERNET-SRV → http://200.0.0.10 → the YOK-SRV page (Simulation mode)**
+
+![INTERNET-SRV → http://200.0.0.10 → the YOK-SRV page (Simulation mode)](images/tests/t12-INTERNET-SRV.png)
+
+</details>
 
 ### 10.3 Build missions (the examiner asks you to add something)
 
@@ -9194,6 +11275,42 @@ Do it yourself first, **then** check the solution.
    ```
 3. TLV-PC10 → Desktop → IP Configuration → **DHCP** → `192.168.120.x`, gateway `192.168.120.254`.
 4. Test: `ping 192.168.160.1` ✔, `ping 8.8.8.8` ✔.
+</details>
+
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**1. End Devices → PC dragged onto the workspace**
+
+![1. End Devices → PC dragged onto the workspace](images/demos/m1-1-pc10-placed.png)
+
+**2. Config tab → Display Name TLV-PC10**
+
+![2. Config tab → Display Name TLV-PC10](images/demos/m1-2-rename.png)
+
+**3. Copper Straight-Through → click TLV-PC10 → FastEthernet0**
+
+![3. Copper Straight-Through → click TLV-PC10 → FastEthernet0](images/demos/m1-3-cable-pc-port.png)
+
+**4. Click TLV-SW-SALES → FastEthernet0/4**
+
+![4. Click TLV-SW-SALES → FastEthernet0/4](images/demos/m1-4-cable-switch-port.png)
+
+**5. The link is red: the port is still shut**
+
+![5. The link is red: the port is still shut](images/demos/m1-5-cabled-red.png)
+
+**6. TLV-SW-SALES: the port configuration → line protocol up**
+
+![6. TLV-SW-SALES: the port configuration → line protocol up](images/demos/m1-6-sales-fa04-config.png)
+
+**7. TLV-PC10: DHCP request successful, 192.168.120.x**
+
+![7. TLV-PC10: DHCP request successful, 192.168.120.x](images/demos/m1-7-pc10-dhcp.png)
+
+**8. TLV-PC10: ping 8.8.8.8 replies**
+
+![8. TLV-PC10: ping 8.8.8.8 replies](images/demos/m1-9-pc10-internet.png)
+
 </details>
 
 #### Mission 2: add a new department (VLAN 150 STARSHIP-RND) in Tel Aviv
@@ -9282,6 +11399,18 @@ TLV-SRV → Services → DNS → Name `starbase.spacex.com`, Address `192.168.16
 <details><summary>Solution</summary>
 
 TLV-SRV → Services → AAA → User Setup → Username `amir`, Password `spacexAMIR1` → **Add**. Test from TLV-PC1: `ssh -l amir 192.168.100.254`. *This is exactly why we use AAA:* one change on the server, all routers know the user.
+</details>
+
+<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+
+**1. TLV-SRV → AAA → user amir added**
+
+![1. TLV-SRV → AAA → user amir added](images/demos/m5-1-aaa-user-amir.png)
+
+**2. TLV-PC1: ssh -l amir → works (show users)**
+
+![2. TLV-PC1: ssh -l amir → works (show users)](images/demos/m5-2-ssh-amir.png)
+
 </details>
 
 #### Mission 6: change the enable password of every Tel Aviv switch
@@ -9378,6 +11507,8 @@ Ask a friend to do **one** of these on the practice file without telling you whi
 | `% Invalid input` on the ASA | you typed `exit` after `object network` | type `configure terminal` and continue |
 | Everything is lost after reopening the file | you didn't `write memory` | always `end` + `write memory` |
 | The router is "still booting" | you just powered it on | wait ~30 seconds |
+
+**After many changes or reloads, pings fail or routing neighbors go up and down?** Save (`Ctrl + S`), close Packet Tracer and open the file again. All devices start fresh from their saved configuration (that's why `write memory` is so important). Then click the ⏩ **Fast Forward Time** button (bottom left) 5–6 times and test again. We saw exactly this while testing: after resetting 29 devices one by one, the Yokneam pings failed. After reopening the file, everything worked.
 
 ---
 
