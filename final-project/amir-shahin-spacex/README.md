@@ -23,9 +23,10 @@
 * [7. Step E: configure the 4 servers](#7-step-e-configure-the-4-servers)
 * [8. Step F: configure the 27 PCs](#8-step-f-configure-the-27-pcs)
 * [9. Step G: test everything](#9-step-g-test-everything)
-* [10. Troubleshooting](#10-troubleshooting)
-* [11. What is covered from your proposal](#11-what-is-covered-from-your-proposal)
-* [12. Appendix: configuration files](#12-appendix-configuration-files)
+* [10. Exam missions: practise what the examiner will ask](#10-exam-missions-practise-what-the-examiner-will-ask)
+* [11. Troubleshooting](#11-troubleshooting)
+* [12. What is covered from your proposal](#12-what-is-covered-from-your-proposal)
+* [13. Appendix: configuration files](#13-appendix-configuration-files)
 
 ---
 
@@ -283,6 +284,10 @@ A router with the card in the **right** slot (slot 0), which is what MAIN and BK
 ### A2. Now place every device
 
 Arrange them like the picture at the top: **ISP at the top center, Tel Aviv on the left, Yokneam in the middle, Mitzpe Ramon on the right**; inside each branch from top to bottom: EDGE → MAIN, BKP → DIST1, DIST2 → 4 department switches → PCs/server.
+
+This is how one branch should look when you finish it (Tel Aviv):
+
+![Tel Aviv branch](images/21-branch-closeup-tlv.png)
 
 > 💡 **Faster PCs:** after the first PC, click it, `Ctrl + C`, then `Ctrl + V` → a copy appears. Rename it.
 
@@ -643,12 +648,16 @@ You can paste the whole block at once.
 
 **1. Open it:** click `TLV-SW-DIST1` → **CLI** tab → click in the black area. The first time you see *"Would you like to enter the initial configuration dialog? [yes/no]:"* → type `no` → `Enter`. Press `Enter` again until you see `Switch>`.
 
+   ![The CLI tab: answer no](images/08-cli-initial-dialog.png)
+
 **2. Enter configuration mode:**
 
 ```
 enable
 configure terminal
 ```
+
+![Typing in the CLI](images/09-cli-typing.png)
 
 The prompt is now `Switch(config)#`. (On the ASA, `enable` asks for a password: just press `Enter`.)
 
@@ -8533,7 +8542,7 @@ Neighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
 200.7.0.1       4   300       9       3        19    0    0 00:01:38        4
 ```
 
-If something is missing, go to [Troubleshooting](#10-troubleshooting).
+If something is missing, go to [Troubleshooting](#11-troubleshooting).
 
 ---
 
@@ -8791,7 +8800,7 @@ For **each PC**: click it → **Desktop** tab → **IP Configuration** → click
 | `MR-PC8` | 200 SATELLITE-CTRL | `192.168.200.x` (x between 11 and 110), gateway `192.168.200.254`, DNS `192.168.210.1` |
 | `MR-PC9` | 200 SATELLITE-CTRL | `192.168.200.x` (x between 11 and 110), gateway `192.168.200.254`, DNS `192.168.210.1` |
 
-> If you get `169.254.x.x` (*"DHCP failed. APIPA is being used"*), see [Troubleshooting](#10-troubleshooting). Click **Static** and then **DHCP** again to retry.
+> If you get `169.254.x.x` (*"DHCP failed. APIPA is being used"*), see [Troubleshooting](#11-troubleshooting). Click **Static** and then **DHCP** again to retry.
 
 🎉 **The network is built.** `Ctrl + S`.
 
@@ -8864,7 +8873,496 @@ Then `no shutdown` on MAIN, and MAIN becomes Active again (preempt).
 
 ---
 
-## 10. Troubleshooting
+## 10. Exam missions: practise what the examiner will ask
+
+The network works, but **that's only half of the exam**. The examiner will:
+
+1. ask you to **explain** a feature and **show** it in your project;
+2. ask **"what happens if…"** and want you to show it live;
+3. ask you to **add** something (a PC, a department, a rule…);
+4. **break** something while you are not looking and ask you to **find and fix** it.
+
+This section has a mission for each one. **Before every mission: `Ctrl + S`, then do `File` → `Save As` → `SpaceX-Amir-practice.pkt`**, so your real file stays clean.
+After the missions, close the practice file **without saving** and open `SpaceX-Amir.pkt` again.
+
+> **How to answer every question (4 parts, under one minute):**
+> 1. **What it is** (one sentence) → 2. **Why** (which problem it solves) → 3. **Where** in my project (device + interface) → 4. **Show it** (type the `show` command, point at the line).
+> More about the exam: [docs/exam-guide.md](../../docs/exam-guide.md).
+
+### 10.1 Explain it and show it (30 questions)
+
+Try to answer out loud first, **then** open the answer.
+
+<details><summary><b>Q1. What is a VLAN and why did you use VLANs?</b></summary>
+
+**What:** a VLAN splits one physical switch network into separate logical networks. **Why:** each department is its own broadcast domain, which means less broadcast traffic and more security (departments talk only through the router, where we can filter them with ACLs).
+**Where:** Tel Aviv VLANs 100/120/140/160, Yokneam 10/11/12/13, Mitzpe Ramon 180/190/200/210.
+**Show:** on `TLV-SW-DIST1`: `show vlan brief` → point at `120 STARLINK-SALES`.
+</details>
+
+<details><summary><b>Q2. What is a trunk? What is 802.1Q?</b></summary>
+
+A trunk is a link that carries **many VLANs** over one cable. 802.1Q is the standard that adds a 4-byte **tag** with the VLAN number to every frame so the other side knows which VLAN it belongs to. (The native VLAN, VLAN 1 here, is sent without a tag.)
+**Show:** `TLV-SW-DIST1`: `show interfaces trunk` → Fa0/1–4, Fa0/24, Gig0/1 trunking, `802.1q`.
+</details>
+
+<details><summary><b>Q3. What is VTP? Which switch is the server? What happens if you create a VLAN on a client?</b></summary>
+
+VTP copies the VLAN list from the **server** to all **clients** in the same domain (same domain name and password). DIST1 is the server in every branch. On a client you **can't** create a VLAN: you get `VTP VLAN configuration not allowed when device is in CLIENT mode`.
+**Show:** `TLV-SW-SALES`: `show vtp status` → `VTP Operating Mode : Client`, `VTP Domain Name : TLV`.
+</details>
+
+<details><summary><b>Q4. What is STP and why do you need it here?</b></summary>
+
+Every department switch has **two** uplinks (DIST1 and DIST2). Two paths make a **loop**, and in a loop broadcasts circle forever (broadcast storm). STP blocks one uplink and opens it automatically if the other one breaks. We use **Rapid PVST+**: one tree per VLAN, converges in about a second.
+**Show:** `TLV-SW-SALES`: `show spanning-tree vlan 120` → one uplink `Root FWD`, the other `Altn BLK`.
+</details>
+
+<details><summary><b>Q5. Which switch is the root bridge, and why did you choose it?</b></summary>
+
+The root is the switch with the **lowest bridge ID** (priority + MAC). We set it ourselves with `spanning-tree vlan … root primary` (priority 24576) on **DIST1**, which is connected to **R-MAIN** (the active gateway), so traffic flows the shortest way. DIST2 is `root secondary` (28672), the backup root. In Yokneam the root is the 3560 **YOK-MLS-CORE**.
+**Show:** `TLV-SW-DIST1`: `show spanning-tree vlan 120` → `This bridge is the root`.
+</details>
+
+<details><summary><b>Q6. What are PortFast and BPDU Guard?</b></summary>
+
+**PortFast:** a PC port goes to forwarding at once instead of waiting through the STP states, so the PC gets DHCP fast. **BPDU Guard:** if a BPDU (an STP message, which means a **switch**) arrives on a PortFast port, the port goes **err-disabled**, so nobody can plug a switch into a PC port and create a loop or attack STP.
+**Show:** `TLV-SW-SALES`: `show running-config interface fa0/1` → `spanning-tree portfast`, `spanning-tree bpduguard enable`.
+</details>
+
+<details><summary><b>Q7. What is port security? What do max 2 / sticky / shutdown mean?</b></summary>
+
+Port security limits **which MAC addresses** may use a port. `maximum 2` = at most 2 devices. `sticky` = the switch learns the MAC addresses by itself and writes them into the running-config. `violation shutdown` = a third (foreign) MAC address shuts the port down (err-disabled).
+**Show:** `TLV-SW-SALES`: `show port-security` and `show port-security address` (the learned MAC of TLV-PC4).
+</details>
+
+<details><summary><b>Q8. How does a PC get its IP address? (DHCP, DORA)</b></summary>
+
+**D**iscover (PC broadcasts "is there a DHCP server?") → **O**ffer (server offers an address) → **R**equest (PC asks for it) → **A**ck (server confirms). Here the server is in another VLAN, so the router relays it (Q9).
+**Show:** TLV-PC4 → Command Prompt → `ipconfig /all` → address `192.168.120.x`, gateway `192.168.120.254`, DNS `192.168.160.1`.
+</details>
+
+<details><summary><b>Q9. What is <code>ip helper-address</code>? Why is it needed?</b></summary>
+
+Routers **don't forward broadcasts**, and the DHCP Discover is a broadcast. `ip helper-address 192.168.160.1` on the router's VLAN sub-interface turns the broadcast into a **unicast** to the server. The router writes its own address (e.g. `192.168.120.252`) in the request, and the server uses it to choose the right **pool** (the one whose gateway is in 192.168.120.0/24).
+**Show:** `TLV-R-MAIN`: `show running-config | section 0.120`.
+</details>
+
+<details><summary><b>Q10. What is DHCP snooping and what attack does it stop?</b></summary>
+
+It stops a **rogue DHCP server** (a fake server that gives the attacker's address as gateway → man-in-the-middle) and **DHCP starvation**. Only **trusted** ports (the uplinks towards the real server) may send DHCP Offers/Acks; untrusted ports (PCs) may only send requests. The switch also builds a **binding table** (MAC ↔ IP ↔ port).
+**Show:** `TLV-SW-SALES`: `show ip dhcp snooping` (trusted ports = Gig0/1, Gig0/2) and `show ip dhcp snooping binding`.
+</details>
+
+<details><summary><b>Q11. What is router-on-a-stick?</b></summary>
+
+One physical router port (`gi0/0`) is split into **sub-interfaces**, one per VLAN (`gi0/0.100`, `.120`, `.140`, `.160`). Each one has `encapsulation dot1Q <vlan>` and is the gateway of that VLAN. This is how traffic moves **between VLANs** (inter-VLAN routing).
+**Show:** `TLV-R-MAIN`: `show ip interface brief` → the 4 sub-interfaces `up up`.
+</details>
+
+<details><summary><b>Q12. What is HSRP? Who is active, and why?</b></summary>
+
+HSRP makes two routers share **one virtual gateway** (`.254`). The PCs use `.254`; if MAIN dies, BKP takes over the same address and the PCs don't notice. **MAIN is Active** because it has priority **110** (BKP has the default 100). `preempt` = when MAIN comes back it takes the Active role back. Hellos every 3 s, hold time 10 s.
+**Show:** `TLV-R-MAIN`: `show standby brief` → `Active`, `local`, Virtual IP `192.168.120.254`. Live demo: [10.2 demo 1](#102-what-happens-if-live-demos).
+</details>
+
+<details><summary><b>Q13. Why does a switch have an IP address (SVI) if it's a layer-2 device?</b></summary>
+
+The IP isn't used for switching. It's only so the **admin can manage** the switch remotely (SSH). It's on `interface vlan 100` (the MANAGEMENT VLAN), and `ip default-gateway 192.168.100.254` lets admins in other networks reach it.
+**Show:** `TLV-SW-SALES`: `show ip interface brief` → `Vlan100 192.168.100.244 up`.
+</details>
+
+<details><summary><b>Q14. SSH vs Telnet. What does SSH need?</b></summary>
+
+Telnet sends everything, **including passwords, in clear text**. SSH encrypts. SSH needs: a hostname, `ip domain-name`, **RSA keys** (`crypto key generate rsa`), a user, and `transport input ssh` on the VTY lines.
+**Show:** `TLV-R-MAIN`: `show ip ssh` → `SSH Enabled - version 2.0`.
+</details>
+
+<details><summary><b>Q15. What is AAA? RADIUS vs TACACS+?</b></summary>
+
+**A**uthentication (who are you?), **A**uthorization (what may you do?), **A**ccounting (what did you do?). Admin users are kept **centrally** on the server (one place to add/remove an admin). **RADIUS**: UDP, encrypts only the password, open standard (used here). **TACACS+**: TCP, encrypts the whole packet, Cisco, separates the three A's.
+**Where:** `aaa new-model`, `radius-server host 192.168.160.1 key spacexRAD`, `aaa authentication login default group radius local` → RADIUS first, local user if the server doesn't answer.
+**Show:** SSH from TLV-PC1 with `netadmin` (a user that exists **only** on the server).
+</details>
+
+<details><summary><b>Q16. How did you make sure only the IT people can manage the routers?</b></summary>
+
+`access-list 10 permit 192.168.100.0 0.0.0.255` + `access-class 10 in` on `line vty 0 4`: SSH is accepted **only** from the MANAGEMENT VLAN. Plus `transport input ssh`.
+**Show:** SSH from TLV-PC1 works; from TLV-PC7 → `% Connection refused by remote host`.
+</details>
+
+<details><summary><b>Q17. Standard ACL vs extended ACL? Where do you put each?</b></summary>
+
+**Standard** (1–99): checks **only the source** address → put it **close to the destination** (example: ACL 10 on the VTY lines). **Extended** (100–199 or named): source, destination, protocol, port → put it **close to the source** (example: `BLOCK-CS-TO-MGMT` **in** on `gi0/0.140`, so blocked traffic is dropped as soon as it enters the router). Every ACL ends with an invisible `deny any`, which is why we wrote `permit ip any any`.
+**Show:** `TLV-R-MAIN`: `show access-lists` → the counters `(n match(es))` grow after TLV-PC7 pings the MANAGEMENT VLAN.
+</details>
+
+<details><summary><b>Q18. What is OSPF? What are areas? What is the router-id?</b></summary>
+
+OSPF is a **link-state** routing protocol: every router learns the full map of the area and calculates the shortest path (Dijkstra, cost = bandwidth). **Areas** limit the map size; area 0 is the backbone. Tel Aviv = area 0, Mitzpe Ramon = area 1. The **router-id** (`1.1.1.1`) is the router's name in OSPF.
+**Show:** `TLV-R-MAIN`: `show ip ospf neighbor` → 1.1.1.2 (BKP) and 1.1.1.3 (EDGE) `FULL`.
+</details>
+
+<details><summary><b>Q19. What are the <code>O E2</code> routes in your routing table?</b></summary>
+
+**External** OSPF routes: routes that came from **another protocol** (here BGP, redistributed on the EDGE with `redistribute bgp 100 subnets`). E2 = the cost stays the same inside the area (default for redistributed routes); E1 would add the internal cost. `O*E2 0.0.0.0/0` is the default route from `default-information originate`.
+**Show:** `TLV-R-MAIN`: `show ip route` → `O E2 192.168.10.0/24 …`.
+</details>
+
+<details><summary><b>Q20. What is EIGRP? What are <code>D EX</code> routes? Why does EIGRP need a metric for redistribution?</b></summary>
+
+EIGRP is Cisco's **advanced distance-vector** protocol (DUAL algorithm, keeps a backup route = feasible successor). Yokneam uses AS 20 (must match on all routers). `D EX` = external EIGRP routes (from BGP). EIGRP's metric uses bandwidth, delay, reliability, load and MTU, and a route from BGP has none, so we give one: `redistribute bgp 200 metric 1544 2000 255 1 1500`.
+**Show:** `YOK-R-MAIN`: `show ip eigrp neighbors`, `show ip route` → `D EX`.
+</details>
+
+<details><summary><b>Q21. What is BGP? What is an AS? Why BGP and not OSPF to the ISP?</b></summary>
+
+BGP is the routing protocol **between organizations** (autonomous systems). An **AS** is a network under one administration with its own number: TLV 100, YOK 200, MR 300, ISP 400. Neighbors in different AS = **eBGP**. We don't run OSPF with the ISP because we don't want to share our internal map, and BGP lets us **choose exactly what to advertise** (`network … mask …`: only our branch networks).
+**Show:** `ISP`: `show ip bgp summary` → 3 neighbors, 4 prefixes each; `show ip bgp`.
+</details>
+
+<details><summary><b>Q22. How does Tel Aviv learn the Yokneam networks? Describe the whole path.</b></summary>
+
+YOK-R-MAIN/BKP → (EIGRP) → YOK-R-EDGE → `network … mask` in BGP → (eBGP) → ISP → (eBGP) → TLV-R-EDGE → `redistribute bgp 100 subnets` into OSPF → TLV-R-MAIN sees `O E2 192.168.10.0/24`.
+**Show:** on TLV-PC1 → Command Prompt → `tracert 192.168.13.1` → `192.168.100.252` (TLV-R-MAIN) → `200.1.0.2` (TLV-R-EDGE) → `200.3.0.2` (ISP) → `200.4.0.1` (YOK-R-EDGE) → YOK-R-MAIN → `192.168.13.1`.
+</details>
+
+<details><summary><b>Q23. What is NAT? Static vs dynamic vs PAT? Where is each in your project?</b></summary>
+
+NAT changes private addresses (192.168.x.x, not routable on the internet) into public ones. **Static**: one private ↔ one public, always (YOK-SRV `192.168.13.1` ↔ `200.0.0.10` on the ASA, so the internet can reach it). **Dynamic**: from a pool of public addresses. **PAT (overload)**: many private → **one** public address, told apart by **port numbers** (on the ASA for Yokneam, on MR-R-MAIN/BKP for Mitzpe Ramon).
+Inside local / inside global: the private address / the address the internet sees.
+**Show:** `MR-R-MAIN`: `show ip nat translations` right after `ping 8.8.8.8` from MR-PC4; `YOK-ASA`: `show xlate`.
+</details>
+
+<details><summary><b>Q24. What is an ASA? What are security levels?</b></summary>
+
+A **firewall**. Every interface has a `nameif` and a **security level** (0–100). Traffic from a **higher** to a **lower** level is allowed (inside 100 → outside 0); from lower to higher it's **blocked** unless an ACL allows it (`OUTSIDE-IN` allows only HTTP to the server and ping replies). The ASA is **stateful**: with `inspect icmp/http/dns` it remembers sessions and lets the answers back.
+**Show:** `YOK-ASA`: `show nameif`, `show access-list`, `show nat`.
+</details>
+
+<details><summary><b>Q25. Why did you use Serial cables? What are DCE and DTE? Why <code>clock rate</code>?</b></summary>
+
+Serial links simulate WAN lines between sites. One end is **DCE** (provider equipment, gives the clock = speed) and one end is **DTE**. `clock rate 2000000` is needed **on the DCE end**. In this build the first device clicked (EDGE / ISP) is the DCE.
+**Show:** `TLV-R-EDGE`: `show controllers s0/0/0` → `DCE V.35, clock rate 2000000`.
+</details>
+
+<details><summary><b>Q26. Straight-through vs cross-over cable?</b></summary>
+
+Straight-through connects **different** kinds of devices (PC↔switch, router↔switch). Cross-over connects the **same** kind (switch↔switch, router↔router, PC↔PC) because send and receive must be swapped. (Modern devices have Auto-MDIX, but the exam wants the classic rule.)
+</details>
+
+<details><summary><b>Q27. What is NTP and why do you need it? What is a stratum?</b></summary>
+
+NTP synchronizes the clocks of all devices, so **log times are correct** (and certificates work). Stratum = distance from the reference clock: the server is stratum 1 here, the routers become stratum 2. We use NTP **authentication** (key 1) so nobody can give us a fake time.
+**Show:** `TLV-R-MAIN`: `show ntp status` → `Clock is synchronized, stratum 2, reference is 192.168.160.1` (wait a few minutes after building).
+</details>
+
+<details><summary><b>Q28. What is Syslog? What are the severity levels?</b></summary>
+
+All devices send their messages to one server, so the admin sees everything in one place. Levels 0–7: 0 emergency, 1 alert, 2 critical, 3 error, 4 warning, 5 notification, 6 informational, 7 debugging.
+**Show:** TLV-SRV → Services → SYSLOG: the messages of TLV-R-MAIN (shut/no shut an unused sub-interface to create one).
+</details>
+
+<details><summary><b>Q29. What does DNS do? Show it.</b></summary>
+
+Translates a **name** into an IP address (A record). **Show:** TLV-PC1 → `nslookup www.starlink.com` → `8.8.8.8`; Web Browser → `http://www.spacex.com`.
+</details>
+
+<details><summary><b>Q30. What is the "Gateway of last resort"?</b></summary>
+
+The default route `0.0.0.0/0`: where a router sends packets for networks it doesn't know (the internet). On TLV-R-EDGE it's a static route to the ISP, and `default-information originate` gives it to MAIN/BKP by OSPF. In Yokneam YOK-R-MAIN has a static default to the ASA (`10.10.10.1`) and `redistribute static` gives it to the other Yokneam routers.
+**Show:** `TLV-R-MAIN`: `show ip route` → `Gateway of last resort is 200.1.0.2`.
+</details>
+
+### 10.2 What happens if… (live demos)
+
+Do every demo on the **practice file**. Each one: what to do, what you will see, and how to put it back.
+
+#### Demo 1: the main router dies (HSRP)
+
+1. Open `TLV-PC1` → Desktop → Command Prompt → type `ping -t 192.168.160.1` (`-t` = ping forever).
+2. Open `TLV-R-MAIN` → CLI → log in → type:
+   ```
+   enable
+   configure terminal
+   interface gi0/0
+    shutdown
+   ```
+3. **You see:** on the PC a few `Request timed out` (about 10 s, the HSRP hold time), then the replies **come back**. On `TLV-R-BKP`: `show standby brief` → **`Active`** on all 4 groups.
+4. **Why:** BKP stopped hearing MAIN's hellos and took over the virtual address `.254`. The PCs didn't change anything.
+5. **Put it back:** on TLV-R-MAIN `no shutdown`. After a few seconds MAIN is Active again (because of `preempt`). On the PC press `Ctrl + C` to stop the ping.
+
+#### Demo 2: an uplink cable is cut (STP)
+
+1. On `TLV-SW-SALES`: `show spanning-tree vlan 120` → write down which uplink is `Root FWD` and which is `Altn BLK`.
+2. On `TLV-PC4`: `ping -t 192.168.160.1`.
+3. On `TLV-SW-DIST1`: `configure terminal` → `interface fa0/2` → `shutdown` (this is the cable to SALES).
+4. **You see:** at most one or two lost pings. On TLV-SW-SALES `show spanning-tree vlan 120` → the uplink that was `BLK` is now **`Root FWD`**.
+5. **Why:** Rapid STP opened the backup path because the main path disappeared.
+6. **Put it back:** on DIST1 `no shutdown`.
+
+#### Demo 3: a foreign laptop is plugged in (port security)
+
+1. On `TLV-PC1` → **Config** tab → **FastEthernet0** → write down the **MAC Address**.
+2. On `TLV-SW-MGMT`:
+   ```
+   configure terminal
+   interface fa0/1
+    switchport port-security maximum 1
+   ```
+   (for the demo we allow only one device, PC1, which is already learned)
+3. On `TLV-PC1` → Config → FastEthernet0 → change the MAC Address to `0000.1111.2222` (this is now a "different computer") → Desktop → Command Prompt → `ping 192.168.100.254`.
+4. **You see:** the ping fails and the link dot of PC1 turns **red**. On TLV-SW-MGMT: `show port-security interface fa0/1` → `Port Status : Secure-shutdown`, `Security Violation Count : 1`.
+5. **Put it back:** set the PC's MAC address back to the one you wrote down. On the switch:
+   ```
+   interface fa0/1
+    switchport port-security maximum 2
+    shutdown
+    no shutdown
+   ```
+   An err-disabled port **only comes back with `shutdown` + `no shutdown`**.
+
+#### Demo 4: a fake DHCP server (DHCP snooping)
+
+1. Place a new **Server** next to TLV-SW-SALES, name it `ROGUE`. Cable: **Copper Straight-Through** `ROGUE FastEthernet0` → `TLV-SW-SALES FastEthernet0/4`.
+2. On `TLV-SW-SALES` open the port (it was shut as unused):
+   ```
+   configure terminal
+   interface fa0/4
+    switchport mode access
+    switchport access vlan 120
+    no shutdown
+   ```
+3. `ROGUE` → Desktop → IP Configuration → Static `192.168.120.200` / `255.255.255.0`. Services → DHCP → **On** → edit `serverPool`: Default Gateway `192.168.120.200`, Start IP `192.168.120.150` → **Save**.
+4. On `TLV-PC4` → IP Configuration → click **Static**, then **DHCP** again.
+5. **You see:** PC4 still gets gateway **`192.168.120.254`** (from the real server), never `.200`. On the switch: `show ip dhcp snooping` → Fa0/4 is **not** trusted.
+6. **Why:** the rogue server's Offers arrive on an **untrusted** port, so the switch drops them.
+7. **Put it back:** delete `ROGUE` (select → `Delete`), and on the switch `interface fa0/4` → `shutdown`.
+
+#### Demo 5: the RADIUS server is down (AAA fallback)
+
+1. `TLV-SRV` → Services → **AAA** → **Off**.
+2. `TLV-PC1` → Command Prompt → `ssh -l netadmin 192.168.100.254` → password `spacexAAA1` → **fails** (`netadmin` exists only on the server).
+3. Now `ssh -l admin 192.168.100.254` → password `spacexADM1` → **works**.
+4. **Why:** `aaa authentication login default group radius local`: if RADIUS doesn't answer, the router uses its **local** user. That's why we always keep a local admin.
+5. **Put it back:** AAA → **On**.
+
+#### Demo 6: a branch loses its internet line (BGP)
+
+1. On `TLV-R-EDGE`: `configure terminal` → `interface s0/1/0` → `shutdown`.
+2. **You see:** on `ISP`, `show ip bgp summary` → neighbor `200.3.0.1` is `Idle`/`Active` (down). From TLV-PC1: `ping 192.168.160.1` **works** (inside the branch), `ping 192.168.13.1` and `ping 8.8.8.8` **fail**.
+3. On TLV-R-MAIN `show ip route`: the `O E2` routes to the other branches are gone.
+4. **Put it back:** `no shutdown`. BGP needs up to a minute to come back; check with `show ip bgp summary`.
+
+#### Demo 7: prove the ACL is working
+
+1. On `TLV-R-MAIN`: `show access-lists` → write down the matches of the `deny` line.
+2. From `TLV-PC7` (Customer Service): `ping 192.168.100.11` → `Destination host unreachable`.
+3. `show access-lists` again → the number of **matches grew**. That's the proof the ACL dropped the packets.
+
+#### Demo 8: the internet visits the Yokneam web server (static NAT)
+
+1. `INTERNET-SRV` → Desktop → **Web Browser** → `http://200.0.0.10` → **Go** → the YOK-SRV web page.
+2. On `YOK-ASA`: `show xlate` → `192.168.13.1` ↔ `200.0.0.10`. `show access-list` → the `eq www` line has hits.
+
+### 10.3 Build missions (the examiner asks you to add something)
+
+Do it yourself first, **then** check the solution.
+
+#### Mission 1: add a new PC to STARLINK-SALES
+
+*Task:* add `TLV-PC10` to the Sales department, on TLV-SW-SALES port Fa0/4. It must get an address by DHCP and have the same security as the other PCs.
+
+<details><summary>Solution</summary>
+
+1. Place a PC, name it `TLV-PC10`. Cable **Copper Straight-Through**: `TLV-PC10 FastEthernet0` → `TLV-SW-SALES FastEthernet0/4`.
+2. On `TLV-SW-SALES` (the port is shut as unused, so we configure it like the other PC ports and open it):
+   ```
+   configure terminal
+   interface fa0/4
+    switchport mode access
+    switchport access vlan 120
+    switchport port-security
+    switchport port-security maximum 2
+    switchport port-security mac-address sticky
+    switchport port-security violation shutdown
+    spanning-tree portfast
+    spanning-tree bpduguard enable
+    no shutdown
+   end
+   write memory
+   ```
+3. TLV-PC10 → Desktop → IP Configuration → **DHCP** → `192.168.120.x`, gateway `192.168.120.254`.
+4. Test: `ping 192.168.160.1` ✔, `ping 8.8.8.8` ✔.
+</details>
+
+#### Mission 2: add a new department (VLAN 150 STARSHIP-RND) in Tel Aviv
+
+*Task:* create a new department "Starship R&D", VLAN 150, network `192.168.150.0/24`, with DHCP, HSRP, routing to the other branches, and one PC (`TLV-PC11` on TLV-SW-SALES Fa0/5).
+
+<details><summary>Solution</summary>
+
+1. **VLAN** (once, on the VTP server) `TLV-SW-DIST1`:
+   ```
+   configure terminal
+   vlan 150
+    name STARSHIP-RND
+    exit
+   ip dhcp snooping vlan 100,120,140,150
+   end
+   write memory
+   ```
+   Check on any client: `show vlan brief` → VLAN 150 is there (VTP brought it).
+2. **Access port** on `TLV-SW-SALES`: like Mission 1 but `interface fa0/5` and `switchport access vlan 150`; also `ip dhcp snooping vlan 100,120,140,150` in global config.
+3. **Gateway**, `TLV-R-MAIN`:
+   ```
+   configure terminal
+   interface gi0/0.150
+    description STARSHIP-RND
+    encapsulation dot1Q 150
+    ip address 192.168.150.252 255.255.255.0
+    standby 150 ip 192.168.150.254
+    standby 150 priority 110
+    standby 150 preempt
+    ip helper-address 192.168.160.1
+    exit
+   router ospf 1
+    network 192.168.150.0 0.0.0.255 area 0
+   end
+   write memory
+   ```
+   `TLV-R-BKP`: the same with `ip address 192.168.150.253 255.255.255.0`, `standby 150 ip 192.168.150.254`, **without** `priority 110` and `preempt`.
+4. **To the other branches**, `TLV-R-EDGE`:
+   ```
+   configure terminal
+   router bgp 100
+    network 192.168.150.0 mask 255.255.255.0
+   end
+   write memory
+   ```
+5. **DHCP pool** on TLV-SRV → Services → DHCP: Pool Name `STARSHIP-RND`, Gateway `192.168.150.254`, DNS `192.168.160.1`, Start `192.168.150.11`, Mask `255.255.255.0`, Max users `100` → **Add**.
+6. **PC** `TLV-PC11` on Fa0/5 → DHCP → `192.168.150.x`.
+7. **Test:** `ping 192.168.13.1` (Yokneam) ✔. On `ISP`: `show ip bgp` → `192.168.150.0` is there.
+</details>
+
+#### Mission 3: a new security rule
+
+*Task:* Starlink Sales (VLAN 120) may **not** reach Customer Service (VLAN 140). Everything else stays allowed.
+
+<details><summary>Solution</summary>
+
+Extended ACL, **close to the source** (in on the Sales sub-interface), on **both** MAIN and BKP (if MAIN fails, BKP must enforce it too):
+```
+configure terminal
+ip access-list extended BLOCK-SALES-TO-CS
+ deny ip 192.168.120.0 0.0.0.255 192.168.140.0 0.0.0.255
+ permit ip any any
+ exit
+interface gi0/0.120
+ ip access-group BLOCK-SALES-TO-CS in
+end
+write memory
+```
+Test: TLV-PC4 → `ping <an address of TLV-PC7>` → unreachable; `ping 192.168.160.1` → works.
+</details>
+
+#### Mission 4: a new web name
+
+*Task:* `starbase.spacex.com` must open the Tel Aviv web site.
+
+<details><summary>Solution</summary>
+
+TLV-SRV → Services → DNS → Name `starbase.spacex.com`, Address `192.168.160.1` → **Add**. (Optional: HTTP → edit `index.html` → change the text → Save.) Test: TLV-PC1 → Web Browser → `http://starbase.spacex.com`.
+</details>
+
+#### Mission 5: a new network administrator
+
+*Task:* give the new admin `amir` (password `spacexAMIR1`) SSH access to the Tel Aviv routers, **without touching the routers**.
+
+<details><summary>Solution</summary>
+
+TLV-SRV → Services → AAA → User Setup → Username `amir`, Password `spacexAMIR1` → **Add**. Test from TLV-PC1: `ssh -l amir 192.168.100.254`. *This is exactly why we use AAA:* one change on the server, all routers know the user.
+</details>
+
+#### Mission 6: change the enable password of every Tel Aviv switch
+
+<details><summary>Solution</summary>
+
+On each switch: `configure terminal` → `enable secret <new password>` → `end` → `write memory`. Show that it is encrypted: `show running-config | include enable` → `enable secret 5 $1$…`.
+</details>
+
+### 10.4 Find the fault (the examiner breaks something)
+
+Ask a friend to do **one** of these on the practice file without telling you which. Then find it using only the symptom and `show` commands. Always work from the PC towards the internet: **PC → switch → router → EDGE → ISP**.
+
+<details><summary><b>Fault 1.</b> Symptom: TLV-PC4 gets an address <code>192.168.140.x</code> instead of <code>192.168.120.x</code>.</summary>
+
+*Broken by:* `interface fa0/1` → `switchport access vlan 140` on TLV-SW-SALES.
+*Find:* `show vlan brief` on TLV-SW-SALES → Fa0/1 is in VLAN 140.
+*Fix:* `interface fa0/1` → `switchport access vlan 120`; on the PC click Static → DHCP again.
+</details>
+
+<details><summary><b>Fault 2.</b> Symptom: Yokneam PCs can't reach the Tel Aviv Customer Service VLAN, but can reach all other Tel Aviv VLANs.</summary>
+
+*Broken by:* on TLV-R-EDGE `router bgp 100` → `no network 192.168.140.0 mask 255.255.255.0`.
+*Find:* on `ISP`: `show ip bgp` → `192.168.140.0` is missing. On TLV-R-EDGE `show running-config | section bgp`.
+*Fix:* put the `network` line back.
+</details>
+
+<details><summary><b>Fault 3.</b> Symptom: Yokneam can't ping 8.8.8.8, but Tel Aviv can.</summary>
+
+*Broken by:* on YOK-ASA `no access-list OUTSIDE-IN extended permit icmp any any echo-reply`.
+*Find:* the ASA shows translations (`show xlate`), so the pings go out; the replies are blocked: `show access-list` → the echo-reply line is gone.
+*Fix:* `access-list OUTSIDE-IN extended permit icmp any any echo-reply`.
+</details>
+
+<details><summary><b>Fault 4.</b> Symptom: Tel Aviv can't reach any other branch or the internet. Inside the branch everything works.</summary>
+
+*Broken by:* on TLV-R-EDGE `interface s0/1/0` → `shutdown`.
+*Find:* `show ip interface brief` on TLV-R-EDGE → `Serial0/1/0 administratively down`. On TLV-R-MAIN: no `O E2` routes and no gateway of last resort.
+*Fix:* `no shutdown`.
+</details>
+
+<details><summary><b>Fault 5.</b> Symptom: all new PCs in Tel Aviv get <code>169.254.x.x</code>.</summary>
+
+*Broken by:* TLV-SRV → Desktop → IP Configuration → Default Gateway deleted.
+*Find:* the DHCP requests reach the server through the routers (from `.252`/`.253`, another network), so the server must **answer through its gateway**. Check the server's IP Configuration.
+*Fix:* Default Gateway `192.168.160.254`.
+</details>
+
+<details><summary><b>Fault 6.</b> Symptom: TLV-PC1's link dot is red, and the PC can't ping anything.</summary>
+
+*Broken by:* a port-security violation or BPDU guard (Demo 3).
+*Find:* TLV-SW-MGMT: `show interfaces status` → `err-disabled` on Fa0/1; `show port-security interface fa0/1`.
+*Fix:* remove the cause, then `interface fa0/1` → `shutdown` → `no shutdown`.
+</details>
+
+<details><summary><b>Fault 7.</b> Symptom: SSH with <code>netadmin</code> fails, but <code>admin</code> works.</summary>
+
+*Broken by:* on TLV-SRV → AAA, the client `TLV-R-MAIN` was given the wrong Secret (or wrong IP).
+*Find:* the router falls back to its local user because RADIUS doesn't accept it. Compare the server's client list with `show running-config | include radius` on the router.
+*Fix:* Secret `spacexRAD`, Client IP `192.168.160.252`.
+</details>
+
+<details><summary><b>Fault 8.</b> Symptom: <code>show standby brief</code> shows MAIN <b>and</b> BKP Active for VLAN 120.</summary>
+
+*Broken by:* on TLV-SW-DIST2 `interface gi0/1` → `switchport mode access` (the link to BKP is not a trunk any more).
+*Find:* `show interfaces trunk` on DIST2 → Gig0/1 is missing. The two routers can't hear each other's hellos, so both think they are alone.
+*Fix:* `interface gi0/1` → `switchport mode trunk`.
+</details>
+
+### 10.5 Your 3-minute opening (say this at the start of the exam)
+
+> "This is the SpaceX Israel network: headquarters in **Tel Aviv** and branches in **Yokneam** and **Mitzpe Ramon**, connected through an **ISP** with **BGP**; every branch is its own autonomous system.
+> Every branch has four departments in **VLANs**, shared with **VTP** and carried on **802.1Q trunks**. Loops are prevented by **Rapid PVST+** with a root I chose. Access ports are protected with **port security**, **PortFast + BPDU Guard** and **DHCP snooping**.
+> Every branch has two routers with **HSRP**, so the gateway never fails, doing **router-on-a-stick**. Tel Aviv and Mitzpe Ramon route with **OSPF** (areas 0 and 1), Yokneam with **EIGRP**; the EDGE routers redistribute BGP.
+> The branch server gives **DHCP, DNS, Web, Mail, NTP, Syslog** and **RADIUS** for **AAA**. Management is **SSH only**, only from the management VLAN.
+> Yokneam's internet goes through an **ASA firewall** with **PAT**, and its web server is published with **static NAT**. Mitzpe Ramon uses **PAT** on its routers.
+> Let me show you…" → then do the ping table of step G.
+
+---
+
+## 11. Troubleshooting
 
 | Problem | Most likely reason | Fix |
 |---|---|---|
@@ -8883,7 +9381,7 @@ Then `no shutdown` on MAIN, and MAIN becomes Active again (preempt).
 
 ---
 
-## 11. What is covered from your proposal
+## 12. What is covered from your proposal
 
 | Your proposal says | In this build |
 |---|---|
@@ -8903,14 +9401,14 @@ Then `no shutdown` on MAIN, and MAIN becomes Active again (preempt).
 | IPv6 / OSPFv3 in Mitzpe Ramon, Wi-Fi, EtherChannel, VPN, DMZ, Dynamic ARP Inspection | ✘ not in this base build. These are **extra points** you can add after everything above works (ask your teacher which ones) |
 
 **Extra ideas (only after the base works and is saved!):**
-* **EtherChannel** between DIST1 and DIST2: connect a second cable (fa0/23 ↔ fa0/23), then on both: `interface range fa0/23 - 24` → `channel-group 1 mode active`.
+* **EtherChannel** between TLV-SW-DIST1 and TLV-SW-DIST2: add a second **Copper Cross-Over** cable `Fa0/23` ↔ `Fa0/23`, then on **both** switches: `interface range fa0/23 - 24` → `switchport mode trunk` → `channel-group 1 mode active` → `no shutdown` (Fa0/23 was shut as unused). Check: `show etherchannel summary` → `Po1(SU)`.
 * **Site-to-site IPsec VPN** between TLV-R-EDGE and MR-R-EDGE (needs `license boot module c1900 technology-package securityk9`, reload, then crypto map).
 * **IPv6 dual stack** in Mitzpe Ramon (`ipv6 unicast-routing`, `ipv6 address …` on the sub-interfaces, `ipv6 ospf 1 area 0`).
 * **Wireless** for guests in Tel Aviv (an Access Point in a new GUEST VLAN).
 
 ---
 
-## 12. Appendix: configuration files
+## 13. Appendix: configuration files
 
 The full configuration of every device is also in [`configs/`](configs/), one file per device, ready to paste:
 
