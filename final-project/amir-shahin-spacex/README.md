@@ -10633,12 +10633,11 @@ Open a PC → **Desktop** → **Command Prompt** and type the command. (The firs
 
 > In test 9–11 use the IP of a real PC in the management VLAN (`ipconfig` on TLV-PC1 shows it).
 
-> **Test 12 says `Request Timeout`?** That is not a mistake in your configuration. The web page crosses about 15 devices (ISP → ASA → YOK-R-MAIN → 2 switches → server and back, several times), and in **Realtime** this big network is slower than the browser's timeout. Do it like this:
+> **Test 12 says `Request Timeout` the first time?** That is normal, not a mistake in your configuration. The first time, every device on the way (ISP → ASA → YOK-R-MAIN → 2 switches → server) must first learn the MAC addresses of its neighbours (ARP), and the browser gives up before that is done. **Just click `Go` again**: the second time the Yokneam page opens (tested). If it still times out:
 > 1. Click **Simulation** (bottom right, next to Realtime).
 > 2. In the browser click **Go** again.
-> 3. In the Simulation Panel click **Play** ▶ and wait 20–40 seconds.
-> 4. Open the browser again: the Yokneam page is there. You can even watch the envelopes go ISP → ASA → YOK-R-MAIN → YOK-SRV and back. Great to show the examiner!
-> 5. Click **Realtime** to go back to normal.
+> 3. In the Simulation Panel click **Play** ▶ and wait 20–40 seconds: the page loads, and you can watch the envelopes go ISP → ASA → YOK-R-MAIN → YOK-SRV and back. Great to show the examiner!
+> 4. Click **Realtime** to go back to normal.
 >
 > Proof that it is NAT: on `YOK-ASA` type `show xlate` → `NAT from inside:192.168.13.1/32 to outside:200.0.0.10/32`, and `show access-list` → the `eq www` line has `hitcnt` above 0.
 
@@ -10739,13 +10738,17 @@ These screenshots were taken on the network built **only with the commands of th
 
 ![Test 11: MR-PC7 `ping 192.168.180.11` → unreachable (ACL)](images/tests/t11-MR-PC7.png)
 
-**Test 12: INTERNET-SRV → Web Browser → `http://200.0.0.10` → the Yokneam web page (static NAT), loaded in Simulation mode with Play**
+**Test 12, first click on Go: `Request Timeout` (the devices are still learning MAC addresses): click Go again**
 
-![Test 12: INTERNET-SRV → Web Browser → `http://200.0.0.10` → the Yokneam web page (static NAT), loaded in Simulation mode with Play](images/tests/t12-INTERNET-SRV.png)
+![Test 12, first click on Go: `Request Timeout` (the devices are still learning MAC addresses): click Go again](images/tests/t12a-first-try-timeout.png)
 
-**Test 12: the Simulation Panel while the page loads**
+**Test 12: INTERNET-SRV → Web Browser → `http://200.0.0.10` → Go a second time → the Yokneam web page (static NAT)**
 
-![Test 12: the Simulation Panel while the page loads](images/tests/t12b-simulation-panel.png)
+![Test 12: INTERNET-SRV → Web Browser → `http://200.0.0.10` → Go a second time → the Yokneam web page (static NAT)](images/tests/t12-INTERNET-SRV.png)
+
+**Test 12 the other way: the page loading in Simulation mode with Play**
+
+![Test 12 the other way: the page loading in Simulation mode with Play](images/tests/t12b-simulation-panel.png)
 
 **SSH test: TLV-PC1 `ssh -l netadmin 192.168.100.254` → logged in by RADIUS → `show standby brief`**
 
@@ -11096,7 +11099,7 @@ Do every demo on the **practice file**. Each one: what to do, what you will see,
 
 #### Demo 4: a fake DHCP server (DHCP snooping)
 
-1. Place a new **Server** next to TLV-SW-SALES, name it `ROGUE`. Cable: **Copper Straight-Through** `ROGUE FastEthernet0` → `TLV-SW-SALES FastEthernet0/4`.
+1. Place a new **Server** next to TLV-SW-SALES, name it `ROGUE`. Cable: **Copper Straight-Through** `ROGUE FastEthernet0` → `TLV-SW-SALES FastEthernet0/4`. (If you already used Fa0/4 for Mission 1, take any free port, for example Fa0/6, and use that number below.)
 2. On `TLV-SW-SALES` open the port (it was shut as unused):
    ```
    configure terminal
@@ -11231,7 +11234,7 @@ Do every demo on the **practice file**. Each one: what to do, what you will see,
 
 #### Demo 8: the internet visits the Yokneam web server (static NAT)
 
-1. `INTERNET-SRV` → Desktop → **Web Browser** → `http://200.0.0.10` → **Go** → the YOK-SRV web page. (If it says `Request Timeout`, do it in **Simulation** mode with **Play**, as explained in Step G test 12.)
+1. `INTERNET-SRV` → Desktop → **Web Browser** → `http://200.0.0.10` → **Go** → the YOK-SRV web page. (If it says `Request Timeout`, click **Go** a second time: the first time the devices are still learning each other's MAC addresses. See Step G test 12.)
 2. On `YOK-ASA`: `show xlate` → `192.168.13.1` ↔ `200.0.0.10`. `show access-list` → the `eq www` line has hits.
 
 <details><summary>📷 Screenshots of this demo, from the tested build</summary>
@@ -11240,9 +11243,9 @@ Do every demo on the **practice file**. Each one: what to do, what you will see,
 
 ![YOK-ASA: show xlate (192.168.13.1 ↔ 200.0.0.10) and show access-list](images/demos/d8-2-asa-xlate-acl.png)
 
-**INTERNET-SRV → http://200.0.0.10 → the YOK-SRV page (Simulation mode)**
+**INTERNET-SRV → http://200.0.0.10 → the YOK-SRV page (second click on Go)**
 
-![INTERNET-SRV → http://200.0.0.10 → the YOK-SRV page (Simulation mode)](images/tests/t12-INTERNET-SRV.png)
+![INTERNET-SRV → http://200.0.0.10 → the YOK-SRV page (second click on Go)](images/tests/t12-INTERNET-SRV.png)
 
 </details>
 
@@ -11277,7 +11280,7 @@ Do it yourself first, **then** check the solution.
 4. Test: `ping 192.168.160.1` ✔, `ping 8.8.8.8` ✔.
 </details>
 
-<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+<details><summary>📷 Screenshots of this mission, from the tested build</summary>
 
 **1. End Devices → PC dragged onto the workspace**
 
@@ -11359,8 +11362,63 @@ Do it yourself first, **then** check the solution.
    ```
 5. **DHCP pool** on TLV-SRV → Services → DHCP: Pool Name `STARSHIP-RND`, Gateway `192.168.150.254`, DNS `192.168.160.1`, Start `192.168.150.11`, Mask `255.255.255.0`, Max users `100` → **Add**.
 6. **PC** `TLV-PC11` on Fa0/5 → DHCP → `192.168.150.x`.
-7. **Test:** `ping 192.168.13.1` (Yokneam) ✔. On `ISP`: `show ip bgp` → `192.168.150.0` is there.
+7. **Test:** `ping 192.168.13.1` (Yokneam) ✔, `ping 8.8.8.8` ✔. On `ISP`: `show ip bgp` → `192.168.150.0` is there. On `TLV-R-MAIN`: `show standby brief` → group 150 is **Active**.
+
+*Tip:* the console of TLV-R-MAIN / TLV-R-BKP asks `Username:` → `admin`, `Password:` → `spacexADM1`, and then **wait about 20 seconds** before typing anything (the router first asks the RADIUS server). Anything you type while it waits is taken as a new username.
 </details>
+
+<details><summary>📷 Screenshots of this mission, from the tested build</summary>
+
+**1. TLV-SW-DIST1 (VTP server): VLAN 150 created, DHCP snooping list extended**
+
+![1. TLV-SW-DIST1 (VTP server): VLAN 150 created, DHCP snooping list extended](images/demos/m2-01-dist1-vlan150.png)
+
+**2. TLV-SW-SALES: show vlan brief → VLAN 150 STARSHIP-RND arrived by VTP**
+
+![2. TLV-SW-SALES: show vlan brief → VLAN 150 STARSHIP-RND arrived by VTP](images/demos/m2-02-sales-vlan-brief.png)
+
+**3. TLV-SW-SALES: Fa0/5 in VLAN 150 with the same security as the other PC ports**
+
+![3. TLV-SW-SALES: Fa0/5 in VLAN 150 with the same security as the other PC ports](images/demos/m2-03-sales-fa05.png)
+
+**4. TLV-R-MAIN: sub-interface .150, HSRP 150 (priority 110, preempt), helper, OSPF → HSRP becomes Active**
+
+![4. TLV-R-MAIN: sub-interface .150, HSRP 150 (priority 110, preempt), helper, OSPF → HSRP becomes Active](images/demos/m2-04-main-sub150.png)
+
+**5. TLV-R-BKP: the same, .253, without priority/preempt**
+
+![5. TLV-R-BKP: the same, .253, without priority/preempt](images/demos/m2-05-bkp-sub150.png)
+
+**6. TLV-R-EDGE: network 192.168.150.0 in BGP**
+
+![6. TLV-R-EDGE: network 192.168.150.0 in BGP](images/demos/m2-06-edge-bgp.png)
+
+**7. TLV-SRV → DHCP: pool STARSHIP-RND added**
+
+![7. TLV-SRV → DHCP: pool STARSHIP-RND added](images/demos/m2-07-tlv-srv-pool.png)
+
+**8. TLV-PC11 placed, Copper Straight-Through to TLV-SW-SALES FastEthernet0/5**
+
+![8. TLV-PC11 placed, Copper Straight-Through to TLV-SW-SALES FastEthernet0/5](images/demos/m2-08-cable-fa05.png)
+
+**9. TLV-PC11 → DHCP: 192.168.150.x, gateway 192.168.150.254**
+
+![9. TLV-PC11 → DHCP: 192.168.150.x, gateway 192.168.150.254](images/demos/m2-09-pc11-dhcp.png)
+
+**10. TLV-PC11 reaches Yokneam (192.168.13.1) and the internet (8.8.8.8)**
+
+![10. TLV-PC11 reaches Yokneam (192.168.13.1) and the internet (8.8.8.8)](images/demos/m2-10-pc11-pings.png)
+
+**11. ISP: show ip bgp → 192.168.150.0/24 learned from Tel Aviv (path 100)**
+
+![11. ISP: show ip bgp → 192.168.150.0/24 learned from Tel Aviv (path 100)](images/demos/m2-11-isp-bgp.png)
+
+**12. TLV-R-MAIN: show standby brief → group 150 Active**
+
+![12. TLV-R-MAIN: show standby brief → group 150 Active](images/demos/m2-12-main-standby.png)
+
+</details>
+
 
 #### Mission 3: a new security rule
 
@@ -11380,8 +11438,33 @@ interface gi0/0.120
 end
 write memory
 ```
-Test: TLV-PC4 → `ping <an address of TLV-PC7>` → unreachable; `ping 192.168.160.1` → works.
+Test: on TLV-PC7 type `ipconfig` to see its address (in the tested build `192.168.140.11`). TLV-PC4 → `ping 192.168.140.11` → **works before** the ACL and is **unreachable after** it; `ping 192.168.160.1` → still works. On TLV-R-MAIN `show access-lists BLOCK-SALES-TO-CS` → the deny line has matches.
 </details>
+
+<details><summary>📷 Screenshots of this mission, from the tested build</summary>
+
+**1. Before: TLV-PC4 (Sales) pings TLV-PC7 (Customer Service)**
+
+![1. Before: TLV-PC4 (Sales) pings TLV-PC7 (Customer Service)](images/demos/m3-1-pc4-to-cs-before.png)
+
+**2. TLV-R-MAIN: the ACL, applied in on gi0/0.120**
+
+![2. TLV-R-MAIN: the ACL, applied in on gi0/0.120](images/demos/m3-2-main-acl.png)
+
+**3. TLV-R-BKP: the same ACL**
+
+![3. TLV-R-BKP: the same ACL](images/demos/m3-3-bkp-acl.png)
+
+**4. After: Sales → Customer Service is unreachable, Sales → server still works**
+
+![4. After: Sales → Customer Service is unreachable, Sales → server still works](images/demos/m3-4-pc4-after.png)
+
+**5. show access-lists: the deny line counted the blocked pings**
+
+![5. show access-lists: the deny line counted the blocked pings](images/demos/m3-5-main-acl-matches.png)
+
+</details>
+
 
 #### Mission 4: a new web name
 
@@ -11389,8 +11472,39 @@ Test: TLV-PC4 → `ping <an address of TLV-PC7>` → unreachable; `ping 192.168.
 
 <details><summary>Solution</summary>
 
-TLV-SRV → Services → DNS → Name `starbase.spacex.com`, Address `192.168.160.1` → **Add**. (Optional: HTTP → edit `index.html` → change the text → Save.) Test: TLV-PC1 → Web Browser → `http://starbase.spacex.com`.
+1. TLV-SRV → **Services** → **DNS** → Name `starbase.spacex.com`, Type `A Record`, Address `192.168.160.1` → **Add**.
+2. (Optional, so the examiner sees your own page) **HTTP** → in the File Manager click **(edit)** next to `index.html` → replace the text, for example:
+   ```
+   <html><center><font size='+2' color='blue'>SpaceX Starbase</font></center><hr>Welcome to Starbase: the SpaceX Tel Aviv web site.</html>
+   ```
+   → **Save** → "There is already a file with the same name, overwrite?" → **Yes**.
+3. Test: TLV-PC1 → Command Prompt → `nslookup starbase.spacex.com` → `192.168.160.1`. Then Web Browser → type `http://starbase.spacex.com` → click **Go** (pressing Enter is not enough). If the page stays white, click **Go** once more.
 </details>
+
+<details><summary>📷 Screenshots of this mission, from the tested build</summary>
+
+**1. TLV-SRV → DNS: starbase.spacex.com → 192.168.160.1**
+
+![1. TLV-SRV → DNS: starbase.spacex.com → 192.168.160.1](images/demos/m4-1-dns-record.png)
+
+**2. HTTP → index.html edited**
+
+![2. HTTP → index.html edited](images/demos/m4-2-index-html.png)
+
+**3. Save → overwrite → Yes**
+
+![3. Save → overwrite → Yes](images/demos/m4-3-overwrite-yes.png)
+
+**4. TLV-PC1: nslookup starbase.spacex.com**
+
+![4. TLV-PC1: nslookup starbase.spacex.com](images/demos/m4-4-nslookup.png)
+
+**5. TLV-PC1 Web Browser: http://starbase.spacex.com shows the new page**
+
+![5. TLV-PC1 Web Browser: http://starbase.spacex.com shows the new page](images/demos/m4-5-browser.png)
+
+</details>
+
 
 #### Mission 5: a new network administrator
 
@@ -11401,7 +11515,7 @@ TLV-SRV → Services → DNS → Name `starbase.spacex.com`, Address `192.168.16
 TLV-SRV → Services → AAA → User Setup → Username `amir`, Password `spacexAMIR1` → **Add**. Test from TLV-PC1: `ssh -l amir 192.168.100.254`. *This is exactly why we use AAA:* one change on the server, all routers know the user.
 </details>
 
-<details><summary>📷 Screenshots of this demo, from the tested build</summary>
+<details><summary>📷 Screenshots of this mission, from the tested build</summary>
 
 **1. TLV-SRV → AAA → user amir added**
 
@@ -11415,10 +11529,53 @@ TLV-SRV → Services → AAA → User Setup → Username `amir`, Password `space
 
 #### Mission 6: change the enable password of every Tel Aviv switch
 
+*Task:* the enable password of the 6 Tel Aviv switches (`TLV-SW-DIST1`, `TLV-SW-DIST2`, `TLV-SW-MGMT`, `TLV-SW-SALES`, `TLV-SW-CS`, `TLV-SW-SRV`) must become `spacexEN2`.
+
 <details><summary>Solution</summary>
 
-On each switch: `configure terminal` → `enable secret <new password>` → `end` → `write memory`. Show that it is encrypted: `show running-config | include enable` → `enable secret 5 $1$…`.
+On **each** of the 6 switches (VTP does not copy passwords, so one by one):
+```
+configure terminal
+enable secret spacexEN2
+end
+write memory
+```
+Show that it is encrypted: `show running-config | include enable secret` → `enable secret 5 $1$…` (the `5` means MD5-hashed: nobody can read it).
+Prove it works: `disable` → `enable` → the old `spacexEN1` is refused (it asks `Password:` again) → `spacexEN2` → `#`.
 </details>
+
+<details><summary>📷 Screenshots of this mission, from the tested build</summary>
+
+**1. TLV-SW-DIST1: new enable secret, saved, shown encrypted**
+
+![1. TLV-SW-DIST1: new enable secret, saved, shown encrypted](images/demos/m6-1-tlv-sw-dist1.png)
+
+**2. TLV-SW-DIST2: new enable secret, saved, shown encrypted**
+
+![2. TLV-SW-DIST2: new enable secret, saved, shown encrypted](images/demos/m6-2-tlv-sw-dist2.png)
+
+**3. TLV-SW-MGMT: new enable secret, saved, shown encrypted**
+
+![3. TLV-SW-MGMT: new enable secret, saved, shown encrypted](images/demos/m6-3-tlv-sw-mgmt.png)
+
+**4. TLV-SW-SALES: new enable secret, saved, shown encrypted**
+
+![4. TLV-SW-SALES: new enable secret, saved, shown encrypted](images/demos/m6-4-tlv-sw-sales.png)
+
+**5. TLV-SW-CS: new enable secret, saved, shown encrypted**
+
+![5. TLV-SW-CS: new enable secret, saved, shown encrypted](images/demos/m6-5-tlv-sw-cs.png)
+
+**6. TLV-SW-SRV: new enable secret, saved, shown encrypted**
+
+![6. TLV-SW-SRV: new enable secret, saved, shown encrypted](images/demos/m6-6-tlv-sw-srv.png)
+
+**7. disable → enable: spacexEN1 is refused, spacexEN2 works (privilege level 15)**
+
+![7. disable → enable: spacexEN1 is refused, spacexEN2 works (privilege level 15)](images/demos/m6-7-new-password-test.png)
+
+</details>
+
 
 ### 10.4 Find the fault (the examiner breaks something)
 
