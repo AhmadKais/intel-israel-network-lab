@@ -11664,6 +11664,8 @@ Ask a friend to do **one** of these on the practice file without telling you whi
 | `% Invalid input` on the ASA | you typed `exit` after `object network` | type `configure terminal` and continue |
 | Everything is lost after reopening the file | you didn't `write memory` | always `end` + `write memory` |
 | The router is "still booting" | you just powered it on | wait ~30 seconds |
+| Inside the branch works, but `ping 8.8.8.8` gives `Destination host unreachable` after an internet link went down and up | Packet Tracer sometimes forgets the OSPF default route on MAIN/BKP after a flap | on TLV-R-MAIN `show ip route \| include 0.0.0.0`; if it is empty: `clear ip ospf process` → `yes`, wait 30 s (see Demo 6) |
+| Web Browser says `Request Timeout` the first time | the devices on the way are still learning MAC addresses (ARP) | click **Go** a second time (see Step G test 12) |
 
 **After many changes or reloads, pings fail or routing neighbors go up and down?** Save (`Ctrl + S`), close Packet Tracer and open the file again. All devices start fresh from their saved configuration (that's why `write memory` is so important). Then click the ⏩ **Fast Forward Time** button (bottom left) 5–6 times and test again. We saw exactly this while testing: after resetting 29 devices one by one, the Yokneam pings failed. After reopening the file, everything worked.
 
@@ -11681,7 +11683,7 @@ Ask a friend to do **one** of these on the practice file without telling you whi
 | EIGRP (Yokneam) | ✔ EIGRP 20 |
 | HSRP redundancy | ✔ MAIN/BKP in every branch |
 | eBGP from every branch to the ISP, only branch networks advertised | ✔ AS 100/200/300 ↔ ISP AS 400 |
-| NAT: static / dynamic / overload | ✔ static NAT + PAT on the ASA, PAT on the MR routers |
+| NAT: static / dynamic / overload | ✔ static NAT + PAT (overload) on the ASA, PAT on the MR routers. ✘ dynamic NAT with a pool of public addresses is not built (Q23 explains it; you can add it as an extra) |
 | ASA with zones | ✔ inside/outside in Yokneam |
 | Servers: DHCP, DNS, Mail, Web, NTP, Syslog, AAA | ✔ in every branch |
 | SSH + AAA, management only from the management VLAN | ✔ RADIUS + `access-class` |
